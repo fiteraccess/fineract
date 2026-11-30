@@ -37,6 +37,7 @@ import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.jobs.exception.JobExecutionException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -48,6 +49,9 @@ public class BusinessDateWritePlatformServiceImpl implements BusinessDateWritePl
 
     @Override
     @CacheEvict(value = "businessDates", allEntries = true)
+    // Access fork: BUSINESS_DATE and its adjusted COB_DATE commit together; the EOD rollover calls this outside any
+    // transaction and skips the write on resume once BUSINESS_DATE has moved.
+    @Transactional
     public BusinessDateDTO updateBusinessDate(BusinessDateDTO businessDateDto) {
         adjustDate(businessDateDto);
         return businessDateDto;
