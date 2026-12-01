@@ -40,6 +40,7 @@ import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -62,19 +63,23 @@ public class COBBusinessStepServiceImpl implements COBBusinessStepService {
     // steps below write to the DB, so processing needs a transaction of its own.
     //
     // The COB worker steps therefore register no task executor at all, and there is no configuration to change
-    // that: processing stays on the step thread and REQUIRED joins the chunk transaction exactly as it did under
-    // Batch 5.
+    // that: processing stays on the step thread and this annotation joins the chunk transaction exactly as it did
+    // under Batch 5.
     //
-    // Were an executor ever reintroduced, this would open a NEW transaction per item on the worker thread, which
-    // commits independently of the chunk write - so a chunk-write rollback, a skip in scan mode, or a step restart
-    // would leave those process-time writes committed while the loan is not marked COB'd, and the next pass would
-    // re-run the business steps over it. Do not reintroduce one until FINERACT-2684 establishes that the business
-    // steps are idempotent under a second pass.
+    // Were an executor ever reintroduced, the worker thread would arrive with no transaction and, under SUPPORTS (see
+    // below), the chain would run with none at all: every business-step write would commit on its own, independently
+    // of the chunk write - so a chunk-write rollback, a skip in scan mode, or a step restart would leave those
+    // process-time writes committed while the loan is not marked COB'd, and the next pass would re-run the business
+    // steps over it. Do not reintroduce one until FINERACT-2684 establishes that the business steps are idempotent
+    // under a second pass, and give the worker its own transaction if you do.
     //
     // This annotation is load-bearing even without an executor: Batch 6 swallows a skipped process failure instead
     // of rethrowing (Batch 5's FaultTolerantChunkProcessor rolled back by default), so the participating-transaction
     // rollback marking it produces is what stops a mid-chain failure from half-committing. Do not remove it.
-    @Transactional
+    //
+    // Access fork: SUPPORTS, not REQUIRED. COB workers always arrive inside the chunk transaction and join it; the
+    // EOD chain arrives with none on purpose, so each EOD step commits its own writes.
+    @Transactional(propagation = Propagation.SUPPORTS)
     public <T extends COBBusinessStep<S>, S extends AbstractPersistableCustom<Long>> S run(TreeMap<Long, String> executionMap, S item) {
         if (executionMap == null || executionMap.isEmpty()) {
             throw new BusinessStepException("Execution map is empty! COB Business step execution skipped!");
