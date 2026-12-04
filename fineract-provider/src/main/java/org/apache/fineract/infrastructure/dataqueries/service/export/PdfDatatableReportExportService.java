@@ -20,8 +20,6 @@ package org.apache.fineract.infrastructure.dataqueries.service.export;
 
 import jakarta.ws.rs.core.MultivaluedMap;
 import jakarta.ws.rs.core.Response;
-import java.io.File;
-import java.nio.file.Path;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.dataqueries.service.DatatableExportTargetParameter;
@@ -37,12 +35,13 @@ public class PdfDatatableReportExportService implements DatatableReportExportSer
     @Override
     public ResponseHolder export(String reportName, MultivaluedMap<String, String> queryParams, Map<String, String> reportParams,
             String parameterTypeValue) {
-        final String pdfFileName = this.readExtraDataAndReportingService.retrieveReportPDF(reportName, parameterTypeValue, reportParams);
+        final byte[] pdf = this.readExtraDataAndReportingService.retrieveReportPDF(reportName, parameterTypeValue, reportParams);
 
-        final File file = Path.of(pdfFileName).toFile();
-
+        // The download name is derived from the report name only; it never contains a server path.
         return new ResponseHolder(Response.Status.OK).contentType("application/pdf")
-                .addHeader("Content-Disposition", "attachment; filename=\"" + pdfFileName + "\"").entity(file);
+                .addHeader("Content-Disposition",
+                        "attachment;filename=" + DatatableExportUtil.generatePlainExportFileName(255, "pdf", reportName, reportParams))
+                .entity(pdf);
     }
 
     @Override

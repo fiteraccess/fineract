@@ -23,11 +23,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.UncheckedIOException;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -43,7 +40,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
-import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
@@ -95,7 +91,6 @@ public class ReadReportingServiceImpl implements ReadReportingService {
     private final GenericDataService genericDataService;
     private final SqlInjectionPreventerService sqlInjectionPreventerService;
     private final DatabaseSpecificSQLGenerator sqlGenerator;
-    private final FineractProperties fineractProperties;
     private final ReportParameterTypeResolver reportParameterTypeResolver;
 
     @Override
@@ -142,7 +137,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
         final long elapsed = System.currentTimeMillis() - startTime;
         if (log.isDebugEnabled()) {
             log.debug("FINISHING Report/Request Name: {} - {}     Elapsed Time: {}", LogParameterEscapeUtil.escapeLogParameter(name),
-                    type.replaceAll("[\n\r\t]", "_"), elapsed);
+                    LogParameterEscapeUtil.escapeLogParameter(type), elapsed);
         }
         return result;
     }
@@ -196,7 +191,8 @@ public class ReadReportingServiceImpl implements ReadReportingService {
                 paramValues.add(castParamValue(queryParams.get(paramName), paramFormatTypes.get(paramName)));
             } else {
                 matcher.appendReplacement(preparedSql, Matcher.quoteReplacement(matcher.group(0)));
-                log.warn("Report '{}' contains placeholder '{}' with no matching parameter", name, paramName);
+                log.warn("Report '{}' contains placeholder '{}' with no matching parameter",
+                        LogParameterEscapeUtil.escapeLogParameter(name), LogParameterEscapeUtil.escapeLogParameter(paramName));
                 dataValidationErrors.add(ApiParameterError.parameterError("error.msg.report.missing.parameter",
                         "The parameter '" + paramName + "' is required.", paramName));
             }
@@ -355,17 +351,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
     }
 
     @Override
-    public String retrieveReportPDF(final String reportName, final String type, final Map<String, String> queryParams) {
-
-        final Path fileLocation = Path.of(fineractProperties.getContent().getFilesystem().getRootFolder());
-        if (!Files.isDirectory(fileLocation)) {
-            try {
-                Files.createDirectories(fileLocation);
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-
+    public byte[] retrieveReportPDF(final String reportName, final String type, final Map<String, String> queryParams) {
         try {
             final GenericResultsetData result = retrieveGenericResultset(reportName, type, queryParams);
 
@@ -378,16 +364,10 @@ public class ReadReportingServiceImpl implements ReadReportingService {
 
             final Document document = new Document(PageSize.A4.rotate());
 
-            // Validate filename characters and use Path.of() for safe handling
-            String sanitizedReportName = reportName.replaceAll("[^a-zA-Z0-9_. -]", "").replaceAll("\\s+", "_");
-            if (sanitizedReportName.isEmpty()) {
-                throw new IllegalArgumentException("Invalid report name format");
-            }
-            Path validatedPath = Path.of(fileLocation.toString(), sanitizedReportName + ".pdf").normalize();
-            if (!validatedPath.startsWith(fileLocation)) {
-                throw new IllegalArgumentException("Path traversal attempt detected");
-            }
-            PdfWriter.getInstance(document, Files.newOutputStream(validatedPath));
+            // Render in memory: nothing is written to disk, so no file path is built from user input (CWE-73) and no
+            // report file is left behind on the server.
+            final ByteArrayOutputStream pdf = new ByteArrayOutputStream();
+            PdfWriter.getInstance(document, pdf);
             document.open();
 
             final PdfPTable table = new PdfPTable(chSize);
@@ -415,7 +395,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
             table.completeRow();
             document.add(table);
             document.close();
-            return validatedPath.toString();
+            return pdf.toByteArray();
         } catch (final Exception e) {
             log.error("error.msg.reporting.error:", e);
             throw ErrorHandler.getMappable(e);

@@ -23,16 +23,23 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.service.database.DatabaseSpecificSQLGenerator;
+import org.apache.fineract.infrastructure.core.service.database.DatabaseType;
 import org.apache.fineract.infrastructure.dataqueries.data.GenericResultsetData;
+import org.apache.fineract.infrastructure.dataqueries.data.ResultsetColumnHeaderData;
+import org.apache.fineract.infrastructure.dataqueries.data.ResultsetRowData;
 import org.apache.fineract.infrastructure.report.service.ReportParameterTypeResolver;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.infrastructure.security.service.SqlInjectionPreventerService;
@@ -66,8 +73,6 @@ public class ReadReportingServiceImplTest {
     @Mock
     private DatabaseSpecificSQLGenerator sqlGenerator;
     @Mock
-    private FineractProperties fineractProperties;
-    @Mock
     private ReportParameterTypeResolver reportParameterTypeResolver;
 
     private ReadReportingServiceImpl readReportingService;
@@ -75,7 +80,7 @@ public class ReadReportingServiceImplTest {
     @BeforeEach
     public void setUp() {
         readReportingService = new ReadReportingServiceImpl(jdbcTemplate, context, genericDataService, sqlInjectionPreventerService,
-                sqlGenerator, fineractProperties, reportParameterTypeResolver);
+                sqlGenerator, reportParameterTypeResolver);
     }
 
     @Test
@@ -185,5 +190,19 @@ public class ReadReportingServiceImplTest {
         ArgumentCaptor<Object[]> captor = ArgumentCaptor.forClass(Object[].class);
         verify(genericDataService).fillGenericResultSet(anyString(), captor.capture());
         return captor.getValue();
+    }
+
+    @Test
+    public void testRetrieveReportPDF_RendersInMemory() {
+        final ReadReportingServiceImpl service = spy(readReportingService);
+        final GenericResultsetData data = new GenericResultsetData(
+                List.of(ResultsetColumnHeaderData.basic("id", "BIGINT", DatabaseType.MYSQL),
+                        ResultsetColumnHeaderData.basic("name", "VARCHAR", DatabaseType.MYSQL)),
+                List.of(ResultsetRowData.create(List.of(1L, "Jane")), ResultsetRowData.create(Arrays.asList(2L, null))));
+        doReturn(data).when(service).retrieveGenericResultset("../../Client Listing", "report", Map.of());
+
+        final byte[] pdf = service.retrieveReportPDF("../../Client Listing", "report", Map.of());
+
+        assertEquals("%PDF-", new String(pdf, 0, 5, StandardCharsets.US_ASCII));
     }
 }

@@ -40,7 +40,13 @@ public interface ReadReportingService {
 
     // TODO Move the following x3 methods into the (new; FINERACT-1173) DatatableReportingProcessService?
 
-    String retrieveReportPDF(String name, String type, Map<String, String> extractedQueryParams);
+    /**
+     * Runs a report and renders it as a PDF in memory. No file is written, so no file path is built from the report
+     * name.
+     *
+     * @return the PDF document
+     */
+    byte[] retrieveReportPDF(String name, String type, Map<String, String> extractedQueryParams);
 
     StreamingOutput retrieveReportCSV(String name, String type, Map<String, String> extractedQueryParams);
 
