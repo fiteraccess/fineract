@@ -19,98 +19,73 @@
 package org.apache.fineract.template.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpServer;
-import java.net.Authenticator;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
-import org.apache.fineract.infrastructure.core.config.FineractProperties;
-import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.fineract.template.data.TemplateData;
 import org.apache.fineract.template.data.TemplateMapperData;
-import org.apache.fineract.template.exception.TemplateForbiddenException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
 
 class TemplateMergeServiceImplTest {
 
     private HttpServer server;
-    private final List<String> authorizationHeaders = new ArrayList<>();
-    private final FineractProperties properties = new FineractProperties();
-    private TemplateMergeServiceImpl service;
+    private final AtomicInteger requests = new AtomicInteger();
+    private final TemplateMergeServiceImpl service = new TemplateMergeServiceImpl();
 
     @BeforeEach
     void setUp() throws Exception {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        server.createContext("/client", exchange -> {
-            authorizationHeaders.add(exchange.getRequestHeaders().getFirst("Authorization"));
-            final byte[] body = "{\"displayName\":\"Jane\"}".getBytes(StandardCharsets.UTF_8);
-            exchange.getResponseHeaders().add("Content-Type", "application/json");
-            exchange.sendResponseHeaders(200, body.length);
-            exchange.getResponseBody().write(body);
+        server.createContext("/", exchange -> {
+            requests.incrementAndGet();
+            exchange.sendResponseHeaders(500, -1);
             exchange.close();
         });
         server.start();
-
-        final FineractProperties.FineractTemplateProperties template = new FineractProperties.FineractTemplateProperties();
-        template.setRegexWhitelistEnabled(true);
-        template.setRegexWhitelist(List.of("http://127\\.0\\.0\\.1:\\d+/client"));
-        properties.setTemplate(template);
-        service = new TemplateMergeServiceImpl(properties);
     }
 
     @AfterEach
     void tearDown() {
         server.stop(0);
-        SecurityContextHolder.clearContext();
-        ThreadLocalContextUtil.setAuthToken(null);
-        Authenticator.setDefault(null);
     }
 
     @Test
-    void sendsTheUserCredentialsOnThisRequestOnlyWithoutAJvmWideAuthenticator() {
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken("mifos", "secret"));
+    void mergesTheTemplateWithTheGivenScopes() {
+        final Map<String, Object> scopes = new HashMap<>();
+        final Map<String, Object> client = new HashMap<>();
+        client.put("displayName", "Jane");
+        scopes.put("client", client);
 
-        final String result = service.compile(template("{{client.displayName}}", url()), new HashMap<>());
-
-        assertEquals("Jane", result);
-        assertEquals("Basic " + Base64.getEncoder().encodeToString("mifos:secret".getBytes(StandardCharsets.UTF_8)),
-                authorizationHeaders.get(0));
-        assertNull(Authenticator.getDefault(), "no JVM-wide Authenticator may be installed");
+        assertEquals("Dear Jane", service.compile(template("Dear {{client.displayName}}", List.of()), scopes));
     }
 
     @Test
-    void prefersTheRequestAuthToken() {
-        ThreadLocalContextUtil.setAuthToken("dG9rZW4=");
+    void neverFetchesMapperUrls() {
+        final List<TemplateMapperData> mappers = List.of(
+                mapper("client", "http://127.0.0.1:" + server.getAddress().getPort() + "/clients/1"),
+                mapper("metadata", "http://169.254.169.254/latest/meta-data"), mapper("loan", "loans/{{loanId}}"));
+        final Map<String, Object> scopes = new HashMap<>();
+        scopes.put("loanId", 7);
 
-        service.compile(template("{{client.displayName}}", url()), new HashMap<>());
+        final String result = service.compile(template("[{{client.displayName}}]", mappers), scopes);
 
-        assertEquals("Basic dG9rZW4=", authorizationHeaders.get(0));
+        assertEquals("[]", result);
+        assertEquals(0, requests.get(), "template merge must not make outbound HTTP requests");
+        assertTrue(!scopes.containsKey("client") && !scopes.containsKey("metadata") && !scopes.containsKey("loan"));
     }
 
-    @Test
-    void refusesAUrlOutsideTheAllowList() {
-        final TemplateData template = template("{{client.displayName}}", "http://169.254.169.254/latest/meta-data");
-
-        assertThrows(TemplateForbiddenException.class, () -> service.compile(template, new HashMap<>()));
+    private static TemplateMapperData mapper(final String key, final String value) {
+        return TemplateMapperData.builder().mapperorder(0).mapperkey(key).mappervalue(value).build();
     }
 
-    private String url() {
-        return "http://127.0.0.1:" + server.getAddress().getPort() + "/client";
-    }
-
-    private static TemplateData template(final String text, final String mapperUrl) {
-        return TemplateData.builder().name("t").text(text)
-                .mappers(List.of(TemplateMapperData.builder().mapperorder(0).mapperkey("client").mappervalue(mapperUrl).build())).build();
+    private static TemplateData template(final String text, final List<TemplateMapperData> mappers) {
+        return TemplateData.builder().name("t").text(text).mappers(mappers).build();
     }
 }
