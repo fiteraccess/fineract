@@ -20,6 +20,7 @@ package org.apache.fineract.infrastructure.security.service;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
+import org.apache.fineract.infrastructure.core.config.cache.CacheConfig;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.apache.fineract.useradministration.domain.AppUserRepository;
 import org.springframework.cache.Cache;
@@ -37,9 +38,6 @@ import org.springframework.util.StringUtils;
 @Component
 @RequiredArgsConstructor
 public class LoginAttemptEventListener {
-
-    private static final String USERS_CACHE = "users";
-    private static final String USERS_BY_USERNAME_CACHE = "usersByUsername";
 
     private final ConfigurationDomainService configurationDomainService;
     private final AppUserRepository appUserRepository;
@@ -94,11 +92,11 @@ public class LoginAttemptEventListener {
     }
 
     private void evictUserCaches() {
-        Cache usersCache = cacheManager.getCache(USERS_CACHE);
+        Cache usersCache = cacheManager.getCache(CacheConfig.USERS_CACHE_NAME);
         if (usersCache != null) {
             usersCache.clear();
         }
-        Cache usersByUsernameCache = cacheManager.getCache(USERS_BY_USERNAME_CACHE);
+        Cache usersByUsernameCache = cacheManager.getCache(CacheConfig.USERS_BY_USERNAME_CACHE_NAME);
         if (usersByUsernameCache != null) {
             usersByUsernameCache.clear();
         }
