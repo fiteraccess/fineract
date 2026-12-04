@@ -64,8 +64,6 @@ public class CacheConfig {
     public static final String GL_CLOSURES_BY_OFFICE_ID_CACHE_NAME = "glClosuresByOfficeId";
     public static final String PAYMENT_TYPES_BY_ID_CACHE_NAME = "paymentTypesById";
     public static final String SAVINGS_PRODUCT_TO_GL_ACCOUNTS_CACHE_NAME = "savingsProductToGLAccounts";
-    public static final String USERS_CACHE_NAME = "users";
-    public static final String USERS_BY_USERNAME_CACHE_NAME = "usersByUsername";
     @Autowired
     private FineractProperties fineractProperties;
 
