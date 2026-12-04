@@ -25,14 +25,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.StringWriter;
-import java.net.Authenticator;
 import java.net.HttpURLConnection;
-import java.net.PasswordAuthentication;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.security.KeyManagementException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -48,6 +44,7 @@ import org.apache.fineract.template.data.TemplateMapperData;
 import org.apache.fineract.template.domain.TemplateFunctions;
 import org.apache.fineract.template.exception.TemplateForbiddenException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -153,31 +150,27 @@ public class TemplateMergeServiceImpl implements TemplateMergeService {
             }
         }
 
+        // Credentials go on this one connection only. Never install a JVM-wide java.net.Authenticator: it would hand
+        // the current user's password to every later HTTP connection the JVM makes.
         String authToken = ThreadLocalContextUtil.getAuthToken();
         if (authToken == null) {
-            final String name = SecurityContextHolder.getContext().getAuthentication().getName();
-            final String password = SecurityContextHolder.getContext().getAuthentication().getCredentials().toString();
-
-            Authenticator.setDefault(new Authenticator() {
-
-                @Override
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(name, password.toCharArray());
-                }
-            });
+            final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            if (authentication != null && authentication.getCredentials() != null) {
+                final String credentials = authentication.getName() + ":" + authentication.getCredentials();
+                authToken = Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+            }
         }
 
         HttpURLConnection connection = null;
         try {
+            // Certificates and host names are verified against the JVM trust store (no trust-all override).
             connection = (HttpURLConnection) URI.create(url).toURL().openConnection();
             if (authToken != null) {
                 connection.setRequestProperty("Authorization", "Basic " + authToken);// NOSONAR
             }
-            TrustModifier.relaxHostChecking(connection);
-
             connection.setDoInput(true);
 
-        } catch (IOException | KeyManagementException | NoSuchAlgorithmException | KeyStoreException e) {
+        } catch (IOException e) {
             log.error("getConnection() failed, return null", e);
         }
 

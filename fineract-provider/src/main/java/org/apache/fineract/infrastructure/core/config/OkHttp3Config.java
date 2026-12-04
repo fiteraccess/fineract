@@ -19,21 +19,12 @@
 
 package org.apache.fineract.infrastructure.core.config;
 
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.time.Duration;
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import okhttp3.OkHttpClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-@Slf4j
 @RequiredArgsConstructor
 @Configuration
 public class OkHttp3Config {
@@ -41,35 +32,13 @@ public class OkHttp3Config {
     private final FineractProperties fineractProperties;
 
     @Bean
-    public OkHttpClient okHttpClient() throws Exception {
+    public OkHttpClient okHttpClient() {
         var okBuilder = new OkHttpClient.Builder()//
                 .connectTimeout(Duration.ofSeconds(fineractProperties.getClientConnectTimeout()))//
                 .readTimeout(Duration.ofSeconds(fineractProperties.getClientReadTimeout()))//
                 .writeTimeout(Duration.ofSeconds(fineractProperties.getClientWriteTimeout())); //
-
-        if (Boolean.TRUE.equals(fineractProperties.getInsecureHttpClient())) {
-            final X509TrustManager insecureX509TrustManager = new X509TrustManager() {
-
-                @Override
-                public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}// NOSONAR
-
-                @Override
-                public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}// NOSONAR
-
-                @Override
-                public X509Certificate[] getAcceptedIssuers() {
-                    return new X509Certificate[] {};
-                }
-            };
-
-            SSLContext insecureSSLContext = SSLContext.getInstance("TLS");
-            insecureSSLContext.init(null, new TrustManager[] { insecureX509TrustManager }, new SecureRandom());
-
-            okBuilder.sslSocketFactory(insecureSSLContext.getSocketFactory(), insecureX509TrustManager);
-            HostnameVerifier insecureHostnameVerifier = (hostname, session) -> true;// NOSONAR
-            okBuilder.hostnameVerifier(insecureHostnameVerifier);
-        }
-
+        // Certificates and host names are always verified against the JVM trust store. To call a service with a
+        // private or self-signed certificate, add its CA to a trust store (-Djavax.net.ssl.trustStore=...).
         return okBuilder.build();
     }
 }

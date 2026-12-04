@@ -45,7 +45,6 @@ public class FineractProperties {
 
     private boolean idempotencyKeyValidationEnabled;
 
-    private Boolean insecureHttpClient;
     private long clientConnectTimeout;
     private long clientReadTimeout;
     private long clientWriteTimeout;
