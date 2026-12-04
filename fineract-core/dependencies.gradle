@@ -43,6 +43,7 @@ dependencies {
             'com.google.code.gson:gson',
 
             'org.apache.commons:commons-lang3',
+            'org.apache.commons:commons-text',
 
             'com.jayway.jsonpath:json-path',
 

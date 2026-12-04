@@ -45,7 +45,6 @@ public class FineractProperties {
 
     private boolean idempotencyKeyValidationEnabled;
 
-    private Boolean insecureHttpClient;
     private long clientConnectTimeout;
     private long clientReadTimeout;
     private long clientWriteTimeout;
@@ -72,7 +71,6 @@ public class FineractProperties {
 
     private FineractJobProperties job;
 
-    private FineractTemplateProperties template;
     private FineractJpaProperties jpa;
 
     private FineractDatabaseProperties database;
@@ -454,14 +452,6 @@ public class FineractProperties {
         private Integer excludeRecentNDays;
         private boolean enabled;
         private Integer chunkSize;
-    }
-
-    @Getter
-    @Setter
-    public static class FineractTemplateProperties {
-
-        private boolean regexWhitelistEnabled;
-        private List<String> regexWhitelist;
     }
 
     @Getter

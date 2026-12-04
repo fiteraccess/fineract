@@ -47,7 +47,9 @@ public class ForgotPasswordServiceImpl implements ForgotPasswordService {
     public void requestPasswordReset(final String email) {
         final AppUser user = this.appUserRepository.findActiveUserByEmail(email);
         if (user == null) {
-            log.debug("Password reset requested for non-existent or inactive email: {}", email);
+            // The email address is neither logged (personal data, and an untrusted value: CWE-117) nor revealed to the
+            // caller.
+            log.debug("Password reset requested for an unknown or inactive account");
             return;
         }
 

@@ -16,13 +16,21 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.fineract.template.exception;
+package org.apache.fineract.infrastructure.security.service;
 
-import org.apache.fineract.infrastructure.core.exception.AbstractPlatformResourceNotFoundException;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
+import org.springframework.stereotype.Component;
 
-public class TemplateForbiddenException extends AbstractPlatformResourceNotFoundException {
+/**
+ * Clears the cached application users after their lock-out state changes, so the next authentication reads it from the
+ * database. Declared the same way as the other user-cache evictions in the user-administration services.
+ */
+@Component
+public class AppUserCacheEvictor {
 
-    public TemplateForbiddenException(final String url) {
-        super("error.msg.template.url.forbidden", "Template with url " + url + " not allowed");
+    @Caching(evict = { @CacheEvict(value = "users", allEntries = true), @CacheEvict(value = "usersByUsername", allEntries = true) })
+    public void evictAll() {
+        // the annotations do the work
     }
 }

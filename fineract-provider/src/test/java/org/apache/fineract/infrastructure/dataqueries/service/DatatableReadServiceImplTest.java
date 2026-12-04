@@ -77,7 +77,7 @@ public class DatatableReadServiceImplTest {
 
     @Test
     public void testSqlInjectionCaughtQueryDataTable() {
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(1);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(List.of("table"));
 
         assertThrows(PlatformApiDataValidationException.class, () -> {
             underTest.queryDataTable("table", "cf1", "vf1", "' or 1=1");
@@ -86,7 +86,7 @@ public class DatatableReadServiceImplTest {
 
     @Test
     public void testSqlInjectionCaughtQueryDataTable2() {
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(1);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(List.of("table"));
 
         assertThrows(PlatformApiDataValidationException.class, () -> {
             underTest.queryDataTable("table", "cf1", "vf1", "1; DROP TABLE m_loan; SELECT");
@@ -97,7 +97,7 @@ public class DatatableReadServiceImplTest {
     public void testQueryDataTableSuccess() {
         SqlRowSet sqlRS = Mockito.mock(SqlRowSet.class);
 
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(1);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(List.of("table"));
         when(jdbcTemplate.queryForRowSet(eq("SELECT \"rc1\", \"rc2\" FROM \"table\" WHERE \"cf1\" = ?"), any(Object.class)))
                 .thenReturn(sqlRS);
         when(sqlRS.next()).thenReturn(true).thenReturn(false);
@@ -127,7 +127,7 @@ public class DatatableReadServiceImplTest {
 
     @Test
     public void testQueryDataTableValidationError() {
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(1);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(List.of("table"));
         when(genericDataService.fillResultsetColumnHeaders("table")).thenReturn(emptyList());
 
         assertThrows(PlatformApiDataValidationException.class, () -> underTest.queryDataTable("table", "cf1", "vf1", "rc1,rc2"));
@@ -135,7 +135,7 @@ public class DatatableReadServiceImplTest {
 
     @Test
     public void testDatatableValidationError() {
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(0);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(emptyList());
 
         assertThrows(DatatableNotFoundException.class, () -> underTest.queryDataTable("table", "cf1", "vf1", "rc1,rc2"));
     }
@@ -143,7 +143,7 @@ public class DatatableReadServiceImplTest {
     @ParameterizedTest
     @MethodSource("provideParameters")
     public void testQueryDataTableInvalidParameterError(String columnType, String errorMessage) {
-        when(jdbcTemplate.queryForObject(anyString(), eq(Integer.class), anyString())).thenReturn(1);
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString())).thenReturn(List.of("table"));
         when(databaseTypeResolver.databaseType()).thenReturn(DatabaseType.POSTGRESQL);
 
         DatabaseType dialect = databaseTypeResolver.databaseType();

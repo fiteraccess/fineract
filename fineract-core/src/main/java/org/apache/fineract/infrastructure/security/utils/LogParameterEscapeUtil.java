@@ -18,12 +18,29 @@
  */
 package org.apache.fineract.infrastructure.security.utils;
 
+import org.apache.commons.text.StringEscapeUtils;
+
+/**
+ * Neutralises untrusted values before they are written to a log (CWE-117, log forging).
+ */
 public final class LogParameterEscapeUtil {
 
     private LogParameterEscapeUtil() {}
 
+    /**
+     * Makes an untrusted value safe to log. Line breaks and tabs become {@code _}, so one value cannot start a forged
+     * log line; the result then goes through {@link StringEscapeUtils#escapeJava(String)}, which escapes any remaining
+     * control or non-ASCII character and is a cleanser that static analysers (Veracode) recognise for CWE-117.
+     *
+     * @param logParameter
+     *            the untrusted value, may be {@code null}
+     * @return the value safe to log, or {@code null}
+     */
     public static String escapeLogParameter(String logParameter) {
-        return logParameter.replaceAll("[\n\r\t]", "_");
+        if (logParameter == null) {
+            return null;
+        }
+        return StringEscapeUtils.escapeJava(logParameter.replaceAll("[\n\r\t]", "_"));
     }
 
     public static String escapeLogMDCParameter(String logParameter) {

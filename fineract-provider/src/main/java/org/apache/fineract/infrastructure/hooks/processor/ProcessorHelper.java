@@ -18,17 +18,9 @@
  */
 package org.apache.fineract.infrastructure.hooks.processor;
 
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
+import org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -40,61 +32,14 @@ import retrofit2.converter.gson.GsonConverterFactory;
 @Service
 public final class ProcessorHelper {
 
-    // Nota bene: Similar code to insecure HTTPS is also in Fineract Client's
-    // org.apache.fineract.client.util.FineractClient.Builder.insecure()
-
     private static final Logger LOG = LoggerFactory.getLogger(ProcessorHelper.class);
 
-    @SuppressWarnings("unused")
-    private static final X509TrustManager insecureX509TrustManager = new X509TrustManager() {
-
-        @Override
-        public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}// NOSONAR
-
-        @Override
-        public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}// NOSONAR
-
-        @Override
-        public X509Certificate[] getAcceptedIssuers() {
-            return new X509Certificate[] {};
-        }
-    };
-
     /**
-     * Configure HTTP client to be "insecure", as in skipping host SSL certificate verification. While this can be
-     * useful during development e.g. when using self-signed certificates, it should never be enabled in production (due
-     * to "man in the middle").
+     * Creates the HTTP client for a hook call. Certificates and host names are always verified against the JVM trust
+     * store; a hook endpoint with a private or self-signed certificate needs its CA added to that trust store.
      */
-    private final boolean insecureHttpClient = Boolean.getBoolean("fineract.insecureHttpClient");
-    private final SSLContext insecureSSLContext;
-
-    public ProcessorHelper() throws KeyManagementException, NoSuchAlgorithmException {
-        if (insecureHttpClient) {
-            insecureSSLContext = createInsecureSSLContext();
-        } else {
-            insecureSSLContext = null;
-        }
-    }
-
     private OkHttpClient createClient() {
-        var okBuilder = new OkHttpClient.Builder();
-        if (insecureHttpClient) {
-            configureInsecureClient(okBuilder);
-        }
-        return okBuilder.build();
-    }
-
-    private void configureInsecureClient(final OkHttpClient.Builder okBuilder) {
-        okBuilder.sslSocketFactory(insecureSSLContext.getSocketFactory(), insecureX509TrustManager);
-        HostnameVerifier insecureHostnameVerifier = (hostname, session) -> true;// NOSONAR
-        okBuilder.hostnameVerifier(insecureHostnameVerifier);
-    }
-
-    private SSLContext createInsecureSSLContext() throws NoSuchAlgorithmException, KeyManagementException {
-        SSLContext insecureSSLContext = SSLContext.getInstance("TLS"); // TODO "TLS" or "SSL" as in
-        // FineractClient.Builder?
-        insecureSSLContext.init(null, new TrustManager[] { insecureX509TrustManager }, new SecureRandom());
-        return insecureSSLContext;
+        return new OkHttpClient.Builder().build();
     }
 
     @SuppressWarnings("rawtypes")
@@ -103,12 +48,12 @@ public final class ProcessorHelper {
 
             @Override
             public void onResponse(@SuppressWarnings("unused") Call call, retrofit2.Response response) {
-                LOG.debug("URL: {} - Status: {}", url, response.code());
+                LOG.debug("URL: {} - Status: {}", LogParameterEscapeUtil.escapeLogParameter(url), response.code());
             }
 
             @Override
             public void onFailure(@SuppressWarnings("unused") Call call, Throwable t) {
-                LOG.error("URL: {} - Retrofit failure occurred", url, t);
+                LOG.error("URL: {} - Retrofit failure occurred", LogParameterEscapeUtil.escapeLogParameter(url), t);
             }
         };
     }
@@ -140,12 +85,12 @@ public final class ProcessorHelper {
 
             @Override
             public void onResponse(@SuppressWarnings("unused") Call call, retrofit2.Response response) {
-                LOG.debug("URL: {} - Status: {}", url, response.code());
+                LOG.debug("URL: {} - Status: {}", LogParameterEscapeUtil.escapeLogParameter(url), response.code());
             }
 
             @Override
             public void onFailure(@SuppressWarnings("unused") Call call, Throwable t) {
-                LOG.error("URL: {} - Retrofit failure occurred", url, t);
+                LOG.error("URL: {} - Retrofit failure occurred", LogParameterEscapeUtil.escapeLogParameter(url), t);
             }
         };
     }

@@ -41,8 +41,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.cache.Cache;
-import org.springframework.cache.CacheManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
@@ -58,11 +56,7 @@ class LoginAttemptEventListenerTest {
     @Mock
     private AppUserRepository appUserRepository;
     @Mock
-    private CacheManager cacheManager;
-    @Mock
-    private Cache usersCache;
-    @Mock
-    private Cache usersByUsernameCache;
+    private AppUserCacheEvictor appUserCacheEvictor;
 
     private LoginAttemptEventListener listener;
 
@@ -70,7 +64,7 @@ class LoginAttemptEventListenerTest {
     void setUp() {
         ThreadLocalContextUtil
                 .setTenant(FineractPlatformTenant.builder().id(1L).tenantIdentifier("default").name("default").timezoneId("UTC").build());
-        listener = new LoginAttemptEventListener(configurationDomainService, appUserRepository, cacheManager);
+        listener = new LoginAttemptEventListener(configurationDomainService, appUserRepository, appUserCacheEvictor);
     }
 
     @AfterEach
@@ -82,8 +76,6 @@ class LoginAttemptEventListenerTest {
     void shouldIncrementFailedAttemptsAndLockAccountWhenMaxReached() {
         when(configurationDomainService.isMaxLoginRetriesEnabled()).thenReturn(true);
         when(configurationDomainService.retrieveMaxLoginRetries()).thenReturn(3);
-        when(cacheManager.getCache("users")).thenReturn(usersCache);
-        when(cacheManager.getCache("usersByUsername")).thenReturn(usersByUsernameCache);
 
         AppUser user = buildUser("user");
         user.updateLoginRetryLimitEnabled(true);
@@ -99,6 +91,7 @@ class LoginAttemptEventListenerTest {
         assertEquals(3, user.getFailedLoginAttempts());
         assertFalse(user.isAccountNonLocked());
         verify(appUserRepository, times(3)).saveAndFlush(user);
+        verify(appUserCacheEvictor, times(3)).evictAll();
     }
 
     @Test
@@ -107,8 +100,6 @@ class LoginAttemptEventListenerTest {
         user.updateLoginRetryLimitEnabled(true);
         user.registerFailedLoginAttempt(10);
         user.registerFailedLoginAttempt(10);
-        when(cacheManager.getCache("users")).thenReturn(usersCache);
-        when(cacheManager.getCache("usersByUsername")).thenReturn(usersByUsernameCache);
 
         AuthenticationSuccessEvent successEvent = new AuthenticationSuccessEvent(
                 new UsernamePasswordAuthenticationToken(user, "pass", user.getAuthorities()));
@@ -118,6 +109,7 @@ class LoginAttemptEventListenerTest {
         assertEquals(0, user.getFailedLoginAttempts());
         assertTrue(user.isAccountNonLocked());
         verify(appUserRepository).saveAndFlush(user);
+        verify(appUserCacheEvictor).evictAll();
     }
 
     @Test
@@ -130,7 +122,7 @@ class LoginAttemptEventListenerTest {
         listener.onAuthenticationFailure(failureEvent);
 
         verifyNoInteractions(appUserRepository);
-        verifyNoInteractions(cacheManager);
+        verifyNoInteractions(appUserCacheEvictor);
     }
 
     @Test
@@ -175,8 +167,6 @@ class LoginAttemptEventListenerTest {
     void shouldLockUserWithCannotChangePasswordWhenEnabled() {
         when(configurationDomainService.isMaxLoginRetriesEnabled()).thenReturn(true);
         when(configurationDomainService.retrieveMaxLoginRetries()).thenReturn(1);
-        when(cacheManager.getCache("users")).thenReturn(usersCache);
-        when(cacheManager.getCache("usersByUsername")).thenReturn(usersByUsernameCache);
 
         AppUser user = buildUser("api-user", true);
         user.updateLoginRetryLimitEnabled(true);

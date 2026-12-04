@@ -25,9 +25,6 @@ import static org.apache.fineract.infrastructure.dataqueries.api.DataTableApiCon
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -65,7 +62,8 @@ public class DatatableUtil {
     private final DatabaseSpecificSQLGenerator sqlGenerator;
     private static final char DOUBLE_QUOTE = '"';
     private static final char BACKTICK = '`';
-    private static final Set<String> ALLOWED_SORT_DIRECTIONS = Set.of("ASC", "DESC");
+    private static final String SORT_ASCENDING = "ASC";
+    private static final String SORT_DESCENDING = "DESC";
 
     public boolean isMultirowDatatable(final List<ResultsetColumnHeaderData> columnHeaders) {
         return searchUtil.findFiltered(columnHeaders, e -> e.isNamed(TABLE_FIELD_ID)) != null;
@@ -75,12 +73,22 @@ public class DatatableUtil {
         return entityTable.getForeignKeyColumnNameOnDatatable();
     }
 
+    /**
+     * Checks that {@code datatable} names a registered datatable and returns the name as stored in
+     * {@code x_registered_table}.
+     *
+     * Callers must put the returned value, never the requested one, into SQL text: the request only selects a row, and
+     * the identifier that reaches the query is the database's own.
+     */
     public String validateDatatableRegistered(String datatable) {
         validateDatatableName(datatable);
-        if (!isRegisteredDataTable(datatable)) {
+        final List<String> registered = jdbcTemplate.queryForList(
+                "SELECT registered_table_name FROM " + TABLE_REGISTERED_TABLE + " WHERE registered_table_name = ?", String.class,
+                datatable);
+        if (registered.isEmpty()) {
             throw new DatatableNotFoundException(datatable);
         }
-        return datatable;
+        return registered.getFirst();
     }
 
     public void validateDatatableName(final String name) {
@@ -285,8 +293,6 @@ public class DatatableUtil {
             return null;
         }
 
-        final Set<String> allowedColumns = columnHeaders.stream().map(ResultsetColumnHeaderData::getColumnName).collect(Collectors.toSet());
-
         final String columnName;
         final String remainder;
 
@@ -309,25 +315,28 @@ public class DatatableUtil {
             }
         }
 
-        if (!allowedColumns.contains(columnName)) {
+        // The request only selects; the SQL is built from the column name the database reported and from literals.
+        final ResultsetColumnHeaderData column = columnHeaders.stream().filter(header -> header.getColumnName().equals(columnName))
+                .findFirst().orElseThrow(() -> invalidOrderException(order));
+
+        final String direction;
+        if (StringUtils.isBlank(remainder)) {
+            direction = null;
+        } else if (SORT_ASCENDING.equalsIgnoreCase(remainder)) {
+            direction = SORT_ASCENDING;
+        } else if (SORT_DESCENDING.equalsIgnoreCase(remainder)) {
+            direction = SORT_DESCENDING;
+        } else {
             throw invalidOrderException(order);
         }
 
-        String direction = null;
-        if (StringUtils.isNotBlank(remainder)) {
-            final String upperRemainder = remainder.toUpperCase(Locale.ROOT);
-            if (!ALLOWED_SORT_DIRECTIONS.contains(upperRemainder)) {
-                throw invalidOrderException(order);
-            }
-            direction = upperRemainder;
-        }
-
-        final String escapedColumn = sqlGenerator.escape(columnName);
+        final String escapedColumn = sqlGenerator.escape(column.getColumnName());
         return direction != null ? escapedColumn + " " + direction : escapedColumn;
     }
 
-    public GenericResultsetData retrieveDataTableGenericResultSet(final EntityTables entityTable, final String dataTableName,
+    public GenericResultsetData retrieveDataTableGenericResultSet(final EntityTables entityTable, final String requestedTableName,
             final Long appTableId, final String order, final Long id) {
+        final String dataTableName = validateDatatableRegistered(requestedTableName);
         final List<ResultsetColumnHeaderData> columnHeaders = genericDataService.fillResultsetColumnHeaders(dataTableName);
         final boolean multiRow = isMultirowDatatable(columnHeaders);
 
@@ -349,12 +358,6 @@ public class DatatableUtil {
 
         final List<ResultsetRowData> result = genericDataService.fillResultsetRowData(sql, columnHeaders, params.toArray());
         return new GenericResultsetData(columnHeaders, result);
-    }
-
-    private boolean isRegisteredDataTable(final String datatable) {
-        final String sql = "SELECT COUNT(application_table_name) FROM " + TABLE_REGISTERED_TABLE + " WHERE registered_table_name = ?";
-        final Integer count = jdbcTemplate.queryForObject(sql, Integer.class, datatable);
-        return count != null && count > 0;
     }
 
 }

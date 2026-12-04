@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,6 +36,7 @@ import org.apache.fineract.infrastructure.core.service.database.DatabaseSpecific
 import org.apache.fineract.infrastructure.core.service.database.DatabaseType;
 import org.apache.fineract.infrastructure.dataqueries.data.EntityTables;
 import org.apache.fineract.infrastructure.dataqueries.data.ResultsetColumnHeaderData;
+import org.apache.fineract.infrastructure.dataqueries.exception.DatatableNotFoundException;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.infrastructure.security.service.SqlValidator;
 import org.apache.fineract.organisation.office.domain.Office;
@@ -78,6 +80,35 @@ class DatatableUtilTest {
     void setUp() {
         underTest = new DatatableUtil(searchUtil, jdbcTemplate, sqlValidator, context, genericDataService, sqlGenerator);
         setupSecurityContext();
+        // every requested datatable is registered under its own name unless a test says otherwise
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), anyString()))
+                .thenAnswer(invocation -> List.of(invocation.<String>getArgument(2)));
+    }
+
+    // ---- identifiers in SQL come from the database, not the request ----
+
+    @Test
+    void testRetrieveDataTableGenericResultSetPutsRegisteredNameIntoSql() {
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), eq("requested_name"))).thenReturn(List.of("registered_name"));
+        when(sqlGenerator.escape(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(genericDataService.fillResultsetColumnHeaders("registered_name")).thenReturn(createOrderByTestHeaders());
+        when(genericDataService.fillResultsetRowData(anyString(), any(), any(Object[].class))).thenReturn(new ArrayList<>());
+
+        underTest.retrieveDataTableGenericResultSet(EntityTables.LOAN, "requested_name", APP_TABLE_ID, null, null);
+
+        ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(genericDataService).fillResultsetRowData(sqlCaptor.capture(), any(), any(Object[].class));
+        assertTrue(sqlCaptor.getValue().startsWith("select * from registered_name "), sqlCaptor.getValue());
+        assertFalse(sqlCaptor.getValue().contains("requested_name"), sqlCaptor.getValue());
+    }
+
+    @Test
+    void testRetrieveDataTableGenericResultSetRejectsUnregisteredTable() {
+        when(jdbcTemplate.queryForList(anyString(), eq(String.class), eq("not_registered"))).thenReturn(List.of());
+
+        assertThrows(DatatableNotFoundException.class,
+                () -> underTest.retrieveDataTableGenericResultSet(EntityTables.LOAN, "not_registered", APP_TABLE_ID, null, null));
+        verify(genericDataService, never()).fillResultsetRowData(anyString(), any(), any(Object[].class));
     }
 
     private void setupSecurityContext() {
