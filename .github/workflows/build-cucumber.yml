@@ -49,6 +49,16 @@ jobs:
         with:
           validate-wrappers: true
 
+      # gradle.properties allows the Gradle JVM -Xmx12g, which together with forked workers
+      # overruns the 16 GB runner and gets the job killed ("The operation was canceled").
+      # 8g is the floor for any job that runs an OpenAPI GenerateTask: buildJavaSdk runs
+      # inside the Gradle JVM and needs ~7g (see .github/scripts/gradle-memory-budget.sh).
+      - name: Apply Gradle memory budget
+        uses: ./.github/actions/gradle-memory-budget
+        with:
+          max-heap: '8g'
+          workers-max: '2'
+
       - name: Run Gradle Task
         if: matrix.job_type == 'prod'
         run: |
