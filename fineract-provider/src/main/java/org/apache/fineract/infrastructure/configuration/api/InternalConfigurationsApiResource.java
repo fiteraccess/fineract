@@ -37,6 +37,7 @@ import org.apache.fineract.infrastructure.core.boot.FineractProfiles;
 import org.apache.fineract.infrastructure.core.config.cache.CacheConfig;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
+import org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.annotation.Profile;
@@ -76,7 +77,7 @@ public class InternalConfigurationsApiResource implements InitializingBean {
     public Response updateGlobalConfiguration(@PathParam("configName") String configName, @PathParam("configValue") Long configValue) {
         log.warn("------------------------------------------------------------");
         log.warn("                                                            ");
-        log.warn("Update trap-door config: {}", configName);
+        log.warn("Update trap-door config: {}", LogParameterEscapeUtil.escapeLogParameter(configName));
         log.warn("                                                            ");
         log.warn("------------------------------------------------------------");
 

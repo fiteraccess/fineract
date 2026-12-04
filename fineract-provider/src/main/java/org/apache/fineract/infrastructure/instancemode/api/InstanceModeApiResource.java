@@ -71,7 +71,9 @@ public class InstanceModeApiResource implements InitializingBean {
     public Response changeMode(InstanceModeApiResourceSwagger.ChangeInstanceModeRequest request) {
         log.warn("------------------------------------------------------------");
         log.warn("                                                            ");
-        log.warn("Changing instance mode according to the request parameters {}", request);
+        // Log the parsed flags, not the request object, so that no request text reaches the log (CWE-117).
+        log.warn("Changing instance mode: readEnabled={}, writeEnabled={}, batchWorkerEnabled={}, batchManagerEnabled={}",
+                request.isReadEnabled(), request.isWriteEnabled(), request.isBatchWorkerEnabled(), request.isBatchManagerEnabled());
         log.warn("                                                            ");
         log.warn("------------------------------------------------------------");
         fineractProperties.getMode().setReadEnabled(request.isReadEnabled());
