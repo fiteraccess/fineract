@@ -27,8 +27,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.Collection;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.io.FilenameUtils;
 import org.apache.fineract.infrastructure.bulkimport.data.BulkImportEvent;
 import org.apache.fineract.infrastructure.bulkimport.data.GlobalEntityType;
 import org.apache.fineract.infrastructure.bulkimport.data.ImportData;
@@ -59,6 +61,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Service
 public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService {
+
+    private static final Pattern UNSAFE_FILE_NAME_CHARS = Pattern.compile("[^A-Za-z0-9._ -]");
+    private static final int MAX_FILE_NAME_LENGTH = 250;
+    private static final String DEFAULT_FILE_NAME = "import.xls";
 
     private final TransactionBoundApplicationEventPublisher eventPublisher;
     private final PlatformSecurityContext securityContext;
@@ -160,24 +166,23 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
             throw new GeneralPlatformDomainRuleException("error.msg.null", "One or more of the given parameters not found");
         } catch (IOException e) {
             log.error("Problem occurred in importWorkbook function", e);
-            throw new GeneralPlatformDomainRuleException("error.msg.io.exception",
-                    "IO exception occurred with " + fileDetail.getFileName() + " " + e.getMessage(), e);
+            throw new GeneralPlatformDomainRuleException("error.msg.io.exception", "The uploaded workbook could not be read", e);
 
         }
     }
 
     private DocumentCreateResponse createDocument(final Workbook workbook, final FormDataContentDisposition fileDetail,
             final String fileType) {
+        final String fileName = safeFileName(fileDetail);
         final var pipedInputStream = pipe.pipe(output -> {
             workbook.write(output);
         });
 
         // TODO: does it really make sense to use the current user's ID?
         // TODO: wouldn't it be better to use "entityType.name()" as entity name?
-        return writePlatformService
-                .createDocument(DocumentCreateRequest.builder().entityId(this.securityContext.authenticatedUser().getId())
-                        .entityType("IMPORT").name(fileDetail.getFileName()).description(fileDetail.getFileName())
-                        .fileName(fileDetail.getFileName()).size(fileDetail.getSize()).type(fileType).stream(pipedInputStream).build());
+        return writePlatformService.createDocument(DocumentCreateRequest.builder()
+                .entityId(this.securityContext.authenticatedUser().getId()).entityType("IMPORT").name(fileName).description(fileName)
+                .fileName(fileName).size(fileDetail.getSize()).type(fileType).stream(pipedInputStream).build());
     }
 
     private Long publishEvent(final Integer primaryColumn, final FormDataContentDisposition fileDetail, final String fileType,
@@ -193,12 +198,26 @@ public class BulkImportWorkbookServiceImpl implements BulkImportWorkbookService 
         // TODO: should we mark as "not yet processed by import handler"?
         importDocumentRepository.saveAndFlush(importDocument);
 
-        final var event = new BulkImportEvent(this, workbook, fileDetail.getFileName(), fileType, importDocument, locale, dateFormat,
+        final var event = new BulkImportEvent(this, workbook, safeFileName(fileDetail), fileType, importDocument, locale, dateFormat,
                 ThreadLocalContextUtil.getContext(), this.securityContext.authenticatedUser().getId());
 
         eventPublisher.publishEvent(event);
 
         return importDocument.getId();
+    }
+
+    /**
+     * The client-supplied file name is stored as the import document's name, description and file name and shown back
+     * to users, so only its last path segment is kept and every character outside {@code [A-Za-z0-9._ -]} becomes
+     * {@code _} (no markup, no path traversal).
+     */
+    static String safeFileName(final FormDataContentDisposition fileDetail) {
+        final String name = fileDetail == null ? null : FilenameUtils.getName(fileDetail.getFileName());
+        if (name == null || name.isBlank()) {
+            return DEFAULT_FILE_NAME;
+        }
+        final String safe = UNSAFE_FILE_NAME_CHARS.matcher(name).replaceAll("_");
+        return safe.length() > MAX_FILE_NAME_LENGTH ? safe.substring(safe.length() - MAX_FILE_NAME_LENGTH) : safe;
     }
 
     @Override
