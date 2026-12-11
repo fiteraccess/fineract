@@ -19,10 +19,10 @@
 package org.apache.fineract.portfolio.account.service;
 
 import java.math.BigInteger;
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Map;
 import lombok.AllArgsConstructor;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.accountnumberformat.domain.AccountNumberFormat;
 import org.apache.fineract.infrastructure.accountnumberformat.domain.AccountNumberFormatEnumerations.AccountNumberPrefixType;
@@ -55,6 +55,7 @@ import org.springframework.stereotype.Component;
 public class AccountNumberGenerator implements AccountNumberGeneratorService {
 
     private static final int maxLength = 9;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private static final String ID = "id";
     private static final String ENTITY_TYPE = "entityType";
@@ -214,8 +215,20 @@ public class AccountNumberGenerator implements AccountNumberGeneratorService {
         return accountNumber;
     }
 
+    /**
+     * Returns {@code length} decimal digits drawn from a {@link SecureRandom}, so random account numbers cannot be
+     * predicted from previously issued ones.
+     */
+    static String randomDigits(int length) {
+        char[] digits = new char[length];
+        for (int i = 0; i < length; i++) {
+            digits[i] = (char) ('0' + SECURE_RANDOM.nextInt(10));
+        }
+        return new String(digits);
+    }
+
     private String randomNumberGenerator(int accountMaxLength, Map<String, String> propertyMap) {
-        String randomNumber = RandomStringUtils.secure().next(accountMaxLength, false, true); // NOSONAR
+        String randomNumber = randomDigits(accountMaxLength);
 
         BigInteger accNumber = new BigInteger(randomNumber);
         if (accNumber.equals(BigInteger.ZERO)) { // to avoid account no. 00 in randomisation
