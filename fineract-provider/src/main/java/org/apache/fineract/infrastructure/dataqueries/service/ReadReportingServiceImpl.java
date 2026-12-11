@@ -27,6 +27,8 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -37,13 +39,13 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
 import org.apache.fineract.infrastructure.core.exception.PlatformDataIntegrityException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.database.DatabaseSpecificSQLGenerator;
 import org.apache.fineract.infrastructure.dataqueries.data.GenericResultsetData;
 import org.apache.fineract.infrastructure.dataqueries.data.ReportData;
@@ -57,7 +59,6 @@ import org.apache.fineract.infrastructure.report.service.ReportParameterTypeReso
 import org.apache.fineract.infrastructure.security.exception.InputValidationException;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
 import org.apache.fineract.infrastructure.security.service.SqlInjectionPreventerService;
-import org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.openpdf.text.Document;
 import org.openpdf.text.PageSize;
@@ -69,9 +70,10 @@ import org.springframework.jdbc.support.rowset.SqlRowSet;
 import org.springframework.stereotype.Service;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class ReadReportingServiceImpl implements ReadReportingService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(ReadReportingServiceImpl.class);
 
     /**
      * Server-controlled placeholders resolved from the authenticated session. These are never user-supplied and must be
@@ -125,8 +127,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
 
         final long startTime = System.currentTimeMillis();
         if (log.isDebugEnabled()) {
-            log.debug("STARTING REPORT: {}   Type: {}", LogParameterEscapeUtil.escapeLogParameter(name),
-                    LogParameterEscapeUtil.escapeLogParameter(type));
+            log.debug("STARTING REPORT: {}   Type: {}", name, type);
         }
 
         final PreparedQuery preparedQuery = getSQLtoRun(name, type, queryParams);
@@ -136,8 +137,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
 
         final long elapsed = System.currentTimeMillis() - startTime;
         if (log.isDebugEnabled()) {
-            log.debug("FINISHING Report/Request Name: {} - {}     Elapsed Time: {}", LogParameterEscapeUtil.escapeLogParameter(name),
-                    LogParameterEscapeUtil.escapeLogParameter(type), elapsed);
+            log.debug("FINISHING Report/Request Name: {} - {}     Elapsed Time: {}", name, type, elapsed);
         }
         return result;
     }
@@ -175,6 +175,29 @@ public class ReadReportingServiceImpl implements ReadReportingService {
         return value;
     }
 
+    /**
+     * Normalises a report parameter that is substituted into the SQL text as a display literal. The value must parse as
+     * its declared type; the result contains only digits, {@code -} and {@code .} (number) or {@code yyyy-MM-dd}
+     * (date).
+     */
+    static String displayLiteral(final String paramName, final String value, final String formatType) {
+        if (value == null) {
+            throw new InputValidationException("Parameter '%s' is required".formatted(paramName));
+        }
+        try {
+            if ("DATE".equalsIgnoreCase(formatType)) {
+                return LocalDate.parse(value.trim()).toString();
+            }
+            if ("INTEGER".equalsIgnoreCase(formatType)) {
+                return Long.toString(Long.parseLong(value.trim()));
+            }
+            return new BigDecimal(value.trim()).toPlainString();
+        } catch (NumberFormatException | DateTimeParseException e) {
+            throw new PlatformDataIntegrityException("error.msg.report.invalid.parameter",
+                    "Parameter '" + paramName + "' is not a valid " + formatType.toLowerCase(Locale.ROOT), e);
+        }
+    }
+
     private PreparedQuery buildPreparedQuery(final String name, final Map<String, String> queryParams, final String sql,
             final Map<String, String> paramFormatTypes) {
         final List<Object> paramValues = new ArrayList<>();
@@ -191,8 +214,7 @@ public class ReadReportingServiceImpl implements ReadReportingService {
                 paramValues.add(castParamValue(queryParams.get(paramName), paramFormatTypes.get(paramName)));
             } else {
                 matcher.appendReplacement(preparedSql, Matcher.quoteReplacement(matcher.group(0)));
-                log.warn("Report '{}' contains placeholder '{}' with no matching parameter",
-                        LogParameterEscapeUtil.escapeLogParameter(name), LogParameterEscapeUtil.escapeLogParameter(paramName));
+                log.warn("Report '{}' contains placeholder '{}' with no matching parameter", name, paramName);
                 dataValidationErrors.add(ApiParameterError.parameterError("error.msg.report.missing.parameter",
                         "The parameter '" + paramName + "' is required.", paramName));
             }
@@ -254,8 +276,10 @@ public class ReadReportingServiceImpl implements ReadReportingService {
                     throw new InputValidationException("Parameter '%s' of type '%s' cannot be used in display-literal position"
                             .formatted(paramName, formatType != null ? formatType : "unregistered"));
                 }
-                // Substitute as string literal — preserves varchar return type
-                sql = sql.replaceAll(displayPattern, "'" + Matcher.quoteReplacement(entry.getValue()) + "'$1");
+                // Substitute as string literal — preserves varchar return type. Only the normalised number/date form
+                // is substituted (digits, '-', '.'), never the raw request value, so it cannot break out of the quotes.
+                final String literal = displayLiteral(paramName, entry.getValue(), formatType);
+                sql = sql.replaceAll(displayPattern, "'" + Matcher.quoteReplacement(literal) + "'$1");
             }
         }
 
