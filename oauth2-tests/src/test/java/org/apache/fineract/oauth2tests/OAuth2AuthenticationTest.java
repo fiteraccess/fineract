@@ -61,6 +61,10 @@ public class OAuth2AuthenticationTest {
     public static final String TENANT_IDENTIFIER = TENANT_PARAM_NAME + '=' + DEFAULT_TENANT;
     private static final String HEALTH_URL = "/fineract-provider/actuator/health";
 
+    // Default admin of the test server; override with BACKEND_USERNAME / BACKEND_PASSWORD (same as integration-tests).
+    private static final String ADMIN_USERNAME = getValueFromEnvOrDefault("BACKEND_USERNAME", "mifos");
+    private static final String ADMIN_PASSWORD = getValueFromEnvOrDefault("BACKEND_PASSWORD", "password");
+
     @BeforeEach
     public void setup() throws InterruptedException {
         initializeRestAssured();
@@ -159,8 +163,8 @@ public class OAuth2AuthenticationTest {
         WebDriver driver = getWebDriver();
         try {
             driver.get(url);
-            driver.findElement(By.name("username")).sendKeys("mifos");
-            driver.findElement(By.name("password")).sendKeys("password");
+            driver.findElement(By.name("username")).sendKeys(ADMIN_USERNAME);
+            driver.findElement(By.name("password")).sendKeys(ADMIN_PASSWORD);
             driver.findElement(By.name("tenantId")).sendKeys("default");
             driver.findElement(By.cssSelector("button[type='submit'], input[type='submit']")).click();
             return futureToken.get(5, TimeUnit.SECONDS);
@@ -217,5 +221,9 @@ public class OAuth2AuthenticationTest {
         final String response = given().spec(requestSpec).header("Content-Type", "application/x-www-form-urlencoded").formParams(formBody)
                 .expect().spec(responseSpec).log().ifError().when().post(putURL).andReturn().asString();
         return (T) JsonPath.from(response).get(jsonAttributeToGetBack);
+    }
+
+    private static String getValueFromEnvOrDefault(final String key, final String defaultValue) {
+        return System.getenv(key) == null ? defaultValue : System.getenv(key);
     }
 }

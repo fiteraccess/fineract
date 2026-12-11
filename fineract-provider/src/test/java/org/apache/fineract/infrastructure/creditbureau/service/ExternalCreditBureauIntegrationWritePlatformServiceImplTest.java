@@ -41,6 +41,7 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import okhttp3.Call;
@@ -98,7 +99,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
     private ExternalCreditBureauIntegrationWritePlatformServiceImpl underTest;
     private static final long CREDIT_BUREAU_ID = 1L;
     private static final String TEST_USERNAME = "testUsername";
-    private static final String TEST_PASSWORD = "testPassword";
+    private static final String TEST_PASSWORD = UUID.randomUUID().toString();
     private static final String TEST_URL = "https://nrc.test.url.com";
     private static final String TEST_REPORT_URL = "https://credit.report.url/api/";
     private static final String TEST_SEARCH_URL = "https://search.report.url/api/";
@@ -304,7 +305,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
             String urlEncodedForm = sink.getBuffer().readUtf8();
             assertTrue(urlEncodedForm.contains("grant_type=password"));
             assertTrue(urlEncodedForm.contains("userName=testUser"));
-            assertTrue(urlEncodedForm.contains("password=testPassword"));
+            assertTrue(urlEncodedForm.contains("password=" + TEST_PASSWORD));
             return createOkhttpResponse(request, 401, "Unauthorized");
         });
         assertThrows(PlatformDataIntegrityException.class, () -> {
@@ -402,7 +403,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
             String urlEncodedForm = sink.getBuffer().readUtf8();
             assertTrue(urlEncodedForm.contains("grant_type=password"));
             assertTrue(urlEncodedForm.contains("userName=testUser"));
-            assertTrue(urlEncodedForm.contains("password=testPassword"));
+            assertTrue(urlEncodedForm.contains("password=" + TEST_PASSWORD));
 
             return createOkhttpResponse(request, 200, createValidToken());
         });

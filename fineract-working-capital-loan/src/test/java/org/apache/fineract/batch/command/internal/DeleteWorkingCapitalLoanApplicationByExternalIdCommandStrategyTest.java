@@ -25,8 +25,8 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -41,6 +41,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link DeleteWorkingCapitalLoanApplicationByExternalIdCommandStrategy}.
  */
 public class DeleteWorkingCapitalLoanApplicationByExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link DeleteWorkingCapitalLoanApplicationByExternalIdCommandStrategy#execute} happy path scenario.
@@ -80,10 +82,10 @@ public class DeleteWorkingCapitalLoanApplicationByExternalIdCommandStrategyTest 
      */
     private BatchRequest getBatchRequest(final String loanExternalId) {
         final BatchRequest br = new BatchRequest();
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl("v1/working-capital-loans/external-id/" + loanExternalId);
         br.setMethod(HttpMethod.DELETE);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
         return br;
     }

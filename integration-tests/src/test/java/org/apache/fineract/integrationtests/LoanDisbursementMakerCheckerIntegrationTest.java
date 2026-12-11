@@ -41,6 +41,7 @@ import org.apache.fineract.integrationtests.client.feign.helpers.FeignOfficeHelp
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignRoleHelper;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignUserHelper;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.Test;
 
@@ -57,7 +58,7 @@ import org.junit.jupiter.api.Test;
 public class LoanDisbursementMakerCheckerIntegrationTest extends FeignLoanTestBase {
 
     private static final String DISBURSE_LOAN_PERMISSION = "DISBURSE_LOAN";
-    private static final String PASSWORD = "A1b2c3d4e5f$";
+    private static final String PASSWORD = String.valueOf(TestPasswordGenerator.generate());
     private static final double PRINCIPAL = 1000.0;
 
     @Test

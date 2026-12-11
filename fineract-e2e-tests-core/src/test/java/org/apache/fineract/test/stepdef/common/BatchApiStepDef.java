@@ -74,6 +74,7 @@ import org.apache.fineract.test.factory.ClientRequestFactory;
 import org.apache.fineract.test.factory.LoanRequestFactory;
 import org.apache.fineract.test.helper.ErrorMessageHelper;
 import org.apache.fineract.test.helper.ErrorResponse;
+import org.apache.fineract.test.helper.TestUserPasswords;
 import org.apache.fineract.test.helper.Utils;
 import org.apache.fineract.test.messaging.EventAssertion;
 import org.apache.fineract.test.messaging.event.loan.LoanRescheduledDueAdjustScheduleEvent;
@@ -117,7 +118,6 @@ public class BatchApiStepDef extends AbstractStepDef {
     private static final Integer ERROR_HTTP_404 = 404;
     private static final String ERROR_DEVELOPER_MESSAGE_CLIENT = "Client with identifier {externalId} does not exist";
     private static final String ERROR_DEVELOPER_MESSAGE_LOAN_EXTERNAL = "Loan with external identifier {externalId} does not exist";
-    private static final String PWD_USER_WITH_ROLE = "1234567890Aa!";
     private static final String ENCLOSING_TRANSACTION = "enclosingTransaction";
     private static final String IDEMPOTENCY_KEY = "Idempotency-Key";
     private static final String CLIENT_ID_REGEX = "\"clientId\":1";
@@ -560,7 +560,7 @@ public class BatchApiStepDef extends AbstractStepDef {
         PostUsersResponse createUserResponse = testContext().get(TestContextKey.CREATED_SIMPLE_USER_RESPONSE);
         Long createdUserId = createUserResponse.getResourceId();
         GetUsersUserIdResponse user = fineractFeignClient.users().retrieveOneUser(createdUserId);
-        String authorizationString = user.getUsername() + ":" + PWD_USER_WITH_ROLE;
+        String authorizationString = user.getUsername() + ":" + TestUserPasswords.userWithRole();
         Base64 base64 = new Base64();
         headerMap.put("Authorization",
                 "Basic " + new String(base64.encode(authorizationString.getBytes(StandardCharsets.UTF_8)), StandardCharsets.UTF_8));

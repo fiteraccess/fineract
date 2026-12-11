@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.portfolio.savings.api.SavingsAccountChargesApiResource;
@@ -39,13 +39,15 @@ import org.mockito.MockitoAnnotations;
  */
 public class CreateSavingsAccountChargeCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link CreateSavingsAccountChargeCommandStrategy#execute} happy path scenario.
      */
     @Test
     public void testExecuteSuccessScenario() {
         final TestContext testContext = new TestContext();
-        final Long savingsAccountId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long savingsAccountId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest batchRequest = getBatchRequest(savingsAccountId);
         final String responseBody = "myResponseBody";
 
@@ -74,10 +76,10 @@ public class CreateSavingsAccountChargeCommandStrategyTest {
         final BatchRequest br = new BatchRequest();
         String relativeUrl = "savingsaccounts/" + savingsAccountId + "/charges";
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"chargeId\":\"1\",\"amount\":\"100\"}");
 
         return br;

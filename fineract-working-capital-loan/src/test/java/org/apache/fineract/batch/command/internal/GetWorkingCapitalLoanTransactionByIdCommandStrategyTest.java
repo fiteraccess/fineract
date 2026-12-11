@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -42,6 +42,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class GetWorkingCapitalLoanTransactionByIdCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link GetWorkingCapitalLoanTransactionByIdCommandStrategy#execute} happy path scenario without query
      * params.
@@ -51,8 +53,8 @@ public class GetWorkingCapitalLoanTransactionByIdCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final Long transactionId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
+        final Long transactionId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, transactionId, null);
         final WorkingCapitalLoanTransactionData transactionData = WorkingCapitalLoanTransactionData.builder().id(transactionId).build();
         final String serializedResponse = "{\"id\":" + transactionId + "}";
@@ -83,8 +85,8 @@ public class GetWorkingCapitalLoanTransactionByIdCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final Long transactionId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
+        final Long transactionId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, transactionId, "fields=id");
         final WorkingCapitalLoanTransactionData transactionData = WorkingCapitalLoanTransactionData.builder().id(transactionId).build();
         final String serializedResponse = "{\"id\":" + transactionId + "}";
@@ -121,10 +123,10 @@ public class GetWorkingCapitalLoanTransactionByIdCommandStrategyTest {
         if (queryParams != null) {
             relativeUrl = relativeUrl + "?" + queryParams;
         }
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
         return br;
     }

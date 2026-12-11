@@ -23,6 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
+import java.util.UUID;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +33,10 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 class TemporaryPasswordAwareAuthenticationProviderTest {
+
+    // Mocked encoder: any raw password works, so generate them instead of hard-coding them.
+    private final String permanentPassword = UUID.randomUUID().toString();
+    private final String temporaryPassword = UUID.randomUUID().toString();
 
     private TemporaryPasswordAwareAuthenticationProvider subject;
     private PasswordEncoder passwordEncoder;
@@ -48,11 +53,11 @@ class TemporaryPasswordAwareAuthenticationProviderTest {
     void authenticateShouldSucceedWithPermanentPassword() {
         AppUser user = mockEnabledUser();
         when(user.getPassword()).thenReturn("{bcrypt}main");
-        when(passwordEncoder.matches("secret", "{bcrypt}main")).thenReturn(true);
+        when(passwordEncoder.matches(permanentPassword, "{bcrypt}main")).thenReturn(true);
         subject = new TemporaryPasswordAwareAuthenticationProvider(username -> user);
         subject.setPasswordEncoder(passwordEncoder);
 
-        subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", "secret"));
+        subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", permanentPassword));
     }
 
     @Test
@@ -61,12 +66,12 @@ class TemporaryPasswordAwareAuthenticationProviderTest {
         when(user.getPassword()).thenReturn("{bcrypt}main");
         when(user.hasValidTemporaryPassword()).thenReturn(true);
         when(user.getTemporaryPassword()).thenReturn("{bcrypt}temp");
-        when(passwordEncoder.matches("temporary-secret", "{bcrypt}main")).thenReturn(false);
-        when(passwordEncoder.matches("temporary-secret", "{bcrypt}temp")).thenReturn(true);
+        when(passwordEncoder.matches(temporaryPassword, "{bcrypt}main")).thenReturn(false);
+        when(passwordEncoder.matches(temporaryPassword, "{bcrypt}temp")).thenReturn(true);
         subject = new TemporaryPasswordAwareAuthenticationProvider(username -> user);
         subject.setPasswordEncoder(passwordEncoder);
 
-        subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", "temporary-secret"));
+        subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", temporaryPassword));
     }
 
     @Test
@@ -74,12 +79,12 @@ class TemporaryPasswordAwareAuthenticationProviderTest {
         AppUser user = mockEnabledUser();
         when(user.getPassword()).thenReturn("{bcrypt}main");
         when(user.hasValidTemporaryPassword()).thenReturn(false);
-        when(passwordEncoder.matches("temporary-secret", "{bcrypt}main")).thenReturn(false);
+        when(passwordEncoder.matches(temporaryPassword, "{bcrypt}main")).thenReturn(false);
         subject = new TemporaryPasswordAwareAuthenticationProvider(username -> user);
         subject.setPasswordEncoder(passwordEncoder);
 
         assertThrows(BadCredentialsException.class,
-                () -> subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", "temporary-secret")));
+                () -> subject.authenticate(UsernamePasswordAuthenticationToken.unauthenticated("demo", temporaryPassword)));
     }
 
     private AppUser mockEnabledUser() {

@@ -31,12 +31,11 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.lang.reflect.Constructor;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.commons.lang3.RandomStringUtils;
-import org.apache.commons.lang3.RandomUtils;
 import org.apache.fineract.infrastructure.businessdate.domain.BusinessDateType;
 import org.apache.fineract.infrastructure.core.domain.ActionContext;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
@@ -61,6 +60,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 @ExtendWith(MockitoExtension.class)
 public class SetLoanDelinquencyTagsBusinessStepTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
     /**
      * The mock {@link LoanAccountDomainService} class.
      */
@@ -197,9 +197,9 @@ public class SetLoanDelinquencyTagsBusinessStepTest {
      */
     private Loan createLoan() throws Exception {
         Map<String, Object> loanDataMap = new HashMap<>();
-        loanDataMap.put("id", RandomUtils.nextLong(1, 1000));
+        loanDataMap.put("id", RANDOM.nextLong(1L, 1_000L));
         loanDataMap.put("externalId", ExternalId.generate());
-        loanDataMap.put("accountNumber", RandomStringUtils.randomNumeric(10));
+        loanDataMap.put("accountNumber", String.format("%010d", RANDOM.nextLong(10_000_000_000L)));
         return setupLoanData(loanDataMap);
     }
 

@@ -25,9 +25,9 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.config.FineractProperties.FineractSecurityProperties.FineractSecurityOidcFederationProperties.OidcIssuerProperties;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.security.service.AuthTenantDetailsService;
 import org.apache.fineract.infrastructure.security.service.TenantOidcConfigService;
@@ -51,9 +51,10 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * If no tenant can be resolved the filter does not block the request — downstream authentication will fail with an
  * appropriate error if the tenant context is required.
  */
-@Slf4j
 @RequiredArgsConstructor
 public class OidcTenantAwareFilter extends OncePerRequestFilter {
+
+    private static final SafeLogger log = SafeLogger.getLogger(OidcTenantAwareFilter.class);
 
     private static final String TENANT_HEADER = "Fineract-Platform-TenantId";
     private static final String TENANT_PARAM = "tenantIdentifier";

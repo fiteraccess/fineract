@@ -28,12 +28,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.commons.lang3.RandomUtils;
 import org.apache.fineract.cob.exceptions.BusinessStepException;
 import org.apache.fineract.infrastructure.businessdate.domain.BusinessDateType;
 import org.apache.fineract.infrastructure.core.domain.ActionContext;
@@ -52,6 +52,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 public class AddPeriodicAccrualEntriesBusinessStepTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Mock
     private LoanAccrualsProcessingService loanAccrualsProcessingService;
@@ -86,7 +88,7 @@ public class AddPeriodicAccrualEntriesBusinessStepTest {
     @Test
     public void givenLoanWithAccrualThrowException() throws MultiException {
         // given
-        final Long loanId = RandomUtils.nextLong();
+        final Long loanId = RANDOM.nextLong(1L, Long.MAX_VALUE);
         final Loan loanForProcessing = Mockito.mock(Loan.class);
         when(loanForProcessing.getId()).thenReturn(loanId);
         doThrow(new MultiException(Collections.singletonList(new RuntimeException()))).when(loanAccrualsProcessingService)

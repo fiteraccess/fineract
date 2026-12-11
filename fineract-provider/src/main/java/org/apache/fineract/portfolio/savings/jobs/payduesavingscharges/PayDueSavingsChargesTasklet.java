@@ -22,9 +22,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.jobs.exception.JobExecutionException;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountAnnualFeeData;
@@ -35,9 +35,10 @@ import org.springframework.batch.core.step.StepContribution;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 
-@Slf4j
 @RequiredArgsConstructor
 public class PayDueSavingsChargesTasklet implements Tasklet {
+
+    private static final SafeLogger log = SafeLogger.getLogger(PayDueSavingsChargesTasklet.class);
 
     private final SavingsAccountChargeReadPlatformService savingsAccountChargeReadPlatformService;
     private final SavingsAccountWritePlatformService savingsAccountWritePlatformService;

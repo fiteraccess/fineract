@@ -26,9 +26,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
@@ -45,6 +45,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link LoanStateTransistionsByExternalIdCommandStrategy}.
  */
 public class LoanStateTransistionsByExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link LoanStateTransistionsByExternalIdCommandStrategy#execute} happy path scenario.
@@ -125,13 +127,13 @@ public class LoanStateTransistionsByExternalIdCommandStrategyTest {
         final BatchRequest br = new BatchRequest();
         String relativeUrl = String.format("loans/external-id/%s", loanExternalId);
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         if (StringUtils.isNotBlank(chargeCommand)) {
             br.setRelativeUrl(br.getRelativeUrl() + String.format("?command=%s", chargeCommand));
         }
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"amount\":7.00,\"locale\":\"en\"}");
 
         return br;

@@ -26,8 +26,8 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
@@ -41,6 +41,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link AdjustLoanTransactionByExternalIdCommandStrategy}.
  */
 public class AdjustLoanTransactionByExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link AdjustLoanTransactionByExternalIdCommandStrategy#execute} happy path scenario.
@@ -118,13 +120,13 @@ public class AdjustLoanTransactionByExternalIdCommandStrategyTest {
         final BatchRequest br = new BatchRequest();
         String relativeUrl = String.format("loans/external-id/%s/transactions/external-id/%s", loanExternalId, transactionExternalId);
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         if (StringUtils.isNotBlank(transactionCommand)) {
             br.setRelativeUrl(br.getRelativeUrl() + String.format("?command=%s", transactionCommand));
         }
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"transactionDate\":\"03 October 2022\",\"transactionAmount\":500}");
 
         return br;

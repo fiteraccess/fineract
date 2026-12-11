@@ -27,6 +27,7 @@ import static org.mockito.Mockito.when;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -34,7 +35,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.avro.MessageV1;
 import org.apache.fineract.infrastructure.businessdate.domain.BusinessDateType;
@@ -97,7 +97,7 @@ class SendAsynchronousEventsTaskletTest {
     private SendAsynchronousEventsTasklet underTest;
     private RepeatStatus resultStatus;
 
-    private Random rnd = new Random();
+    private SecureRandom rnd = new SecureRandom();
 
     @BeforeEach
     public void setUp() {

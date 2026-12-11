@@ -33,8 +33,11 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import feign.RequestLine;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.client.feign.FeignException;
 import org.apache.fineract.client.feign.FineractFeignClientConfig;
@@ -46,6 +49,10 @@ import org.junit.jupiter.api.Test;
 @Tag("integration")
 class FineractFeignClientIntegrationTest {
 
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
+
     private WireMockServer wireMockServer;
     private String baseUrl;
     private FineractFeignClientConfig config;
@@ -56,8 +63,8 @@ class FineractFeignClientIntegrationTest {
         wireMockServer.start();
         baseUrl = "http://localhost:" + wireMockServer.port();
 
-        config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials("testuser", "testpass")
-                .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+        config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS).build();
     }
 
     @AfterEach
@@ -142,7 +149,7 @@ class FineractFeignClientIntegrationTest {
 
     @Test
     void testConnectionTimeToLiveConfiguration() {
-        FineractFeignClientConfig ttlConfig = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials("testuser", "testpass")
+        FineractFeignClientConfig ttlConfig = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials(username, secret)
                 .connectionTimeToLive(5, TimeUnit.MINUTES).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test")).willReturn(aResponse().withStatus(200).withHeader(CONTENT_TYPE, APPLICATION_JSON)
@@ -157,7 +164,9 @@ class FineractFeignClientIntegrationTest {
 
     @Test
     void testBasicAuthentication() {
-        wireMockServer.stubFor(get(urlEqualTo("/test")).withHeader(AUTHORIZATION, equalTo("Basic dGVzdHVzZXI6dGVzdHBhc3M="))
+        byte[] rawCredentials = (username + ":" + secret).getBytes(StandardCharsets.ISO_8859_1);
+        String expectedAuthorization = "Basic " + Base64.getEncoder().encodeToString(rawCredentials);
+        wireMockServer.stubFor(get(urlEqualTo("/test")).withHeader(AUTHORIZATION, equalTo(expectedAuthorization))
                 .willReturn(aResponse().withStatus(200).withHeader(CONTENT_TYPE, APPLICATION_JSON)
                         .withBody("{\"id\":1,\"message\":\"authenticated\",\"timestamp\":\"2024-01-01T00:00:00\"}")));
 

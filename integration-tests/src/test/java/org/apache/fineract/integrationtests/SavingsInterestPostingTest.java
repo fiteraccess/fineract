@@ -44,6 +44,7 @@ import java.util.stream.IntStream;
 import org.apache.fineract.client.models.PostSavingsProductsRequest;
 import org.apache.fineract.client.models.SavingsAccountTransactionData;
 import org.apache.fineract.infrastructure.businessdate.domain.BusinessDateType;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.integrationtests.client.feign.FeignSavingsTestBase;
 import org.apache.fineract.integrationtests.client.feign.modules.SavingsRequestBuilders;
 import org.apache.fineract.integrationtests.client.feign.modules.SavingsTestData;
@@ -55,13 +56,11 @@ import org.apache.fineract.integrationtests.common.accounting.Account;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Order(1)
 public class SavingsInterestPostingTest extends FeignSavingsTestBase {
 
-    private static final Logger LOG = LoggerFactory.getLogger(SavingsInterestPostingTest.class);
+    private static final SafeLogger LOG = SafeLogger.getLogger(SavingsInterestPostingTest.class);
 
     private static final String ACCRUALS_JOB_NAME = "Add Accrual Transactions For Savings";
     private static final String POST_INTEREST_JOB_NAME = "Post Interest For Savings";

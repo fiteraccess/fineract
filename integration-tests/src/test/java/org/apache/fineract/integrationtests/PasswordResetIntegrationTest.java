@@ -40,6 +40,7 @@ import org.apache.fineract.integrationtests.client.FeignIntegrationTest;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignGlobalConfigurationHelper;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignUserHelper;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -70,7 +71,7 @@ public class PasswordResetIntegrationTest extends FeignIntegrationTest {
         globalConfigurationHelper.updateGlobalConfiguration(GlobalConfigurationConstants.FORCE_PASSWORD_RESET_ON_FIRST_LOGIN,
                 new PutGlobalConfigurationsRequest().value(0L).enabled(true));
 
-        String password = "Abcdef1#2$3%XYZ";
+        String password = String.valueOf(TestPasswordGenerator.generate());
         PostUsersRequest userRequest = FeignUserHelper.buildUserRequest(password);
         PostUsersResponse userResponse = FeignUserHelper.createUser(userRequest);
         Long userId = userResponse.getResourceId();
@@ -81,7 +82,7 @@ public class PasswordResetIntegrationTest extends FeignIntegrationTest {
         assertEquals(403, assertThrows(FeignException.Forbidden.class, () -> attemptLogin(username, password)).status(),
                 "User should be forced to change password");
 
-        String newPassword = "Abcdef1#2$3%XYZ_NEW";
+        String newPassword = String.valueOf(TestPasswordGenerator.generate());
         assertEquals(200, ok(() -> changePassword(username, password, userId, newPassword)).getStatusCode(),
                 "Password change should succeed");
 
@@ -93,7 +94,7 @@ public class PasswordResetIntegrationTest extends FeignIntegrationTest {
         globalConfigurationHelper.updateGlobalConfiguration(GlobalConfigurationConstants.FORCE_PASSWORD_RESET_ON_FIRST_LOGIN,
                 new PutGlobalConfigurationsRequest().value(0L).enabled(false));
 
-        String password = "Abcdef1#2$3%XYZ";
+        String password = String.valueOf(TestPasswordGenerator.generate());
         PostUsersRequest userRequest = FeignUserHelper.buildUserRequest(password);
         PostUsersResponse userResponse = FeignUserHelper.createUser(userRequest);
         assertNotNull(userResponse.getResourceId(), "User creation failed!");

@@ -20,15 +20,16 @@ package org.apache.fineract.portfolio.savings.service.synapse;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.portfolio.savings.data.synapse.OutboxEntry;
 import org.apache.fineract.portfolio.savings.data.synapse.SynapseDormancyStatusInstruction;
 import org.apache.fineract.portfolio.savings.data.synapse.SynapseDormancyStatusResponse;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-@Slf4j
 @RequiredArgsConstructor
 public class DormancyStatusTaskHandler implements SynapseTaskHandler {
+
+    private static final SafeLogger log = SafeLogger.getLogger(DormancyStatusTaskHandler.class);
 
     private static final String ACCEPTED_STATUS = "ACCEPTED";
     private static final String REJECTED_STATUS = "REJECTED";

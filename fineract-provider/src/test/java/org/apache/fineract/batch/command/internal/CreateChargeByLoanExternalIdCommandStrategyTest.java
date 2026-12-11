@@ -25,9 +25,9 @@ import static org.mockito.Mockito.when;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
@@ -43,6 +43,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link CreateChargeByLoanExternalIdCommandStrategy}.
  */
 class CreateChargeByLoanExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Command arguments provider.
@@ -96,10 +98,10 @@ class CreateChargeByLoanExternalIdCommandStrategyTest {
         if (StringUtils.isNotBlank(command)) {
             relativeUrl = relativeUrl + String.format("?command=%s", command);
         }
-        br.setRequestId(Long.valueOf(RandomStringUtils.secure().nextNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.secure().nextNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
 
         return br;

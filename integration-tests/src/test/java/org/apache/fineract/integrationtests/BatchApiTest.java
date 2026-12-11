@@ -33,12 +33,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.apache.fineract.client.models.BatchRequest;
 import org.apache.fineract.client.models.BatchResponse;
 import org.apache.fineract.client.models.PostColumnHeaderData;
@@ -82,6 +82,7 @@ import org.junit.jupiter.api.Test;
  */
 public class BatchApiTest extends FeignLoanTestBase {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
     /** Application table the datatables in this test are attached to. */
     private static final String LOAN_APP_TABLE_NAME = "m_loan";
     private static final String LOAN_RESCHEDULE_REASON_CODE_NAME = "LoanRescheduleReason";
@@ -1836,7 +1837,7 @@ public class BatchApiTest extends FeignLoanTestBase {
 
     private static Long randomRequestId() {
         // Create a disburseLoan Request
-        return ThreadLocalRandom.current().nextLong(1000, 10_000);
+        return RANDOM.nextLong(1000, 10_000);
     }
 
     private static LocalDate today() {

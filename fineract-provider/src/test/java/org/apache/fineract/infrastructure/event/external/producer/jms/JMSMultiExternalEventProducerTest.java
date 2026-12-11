@@ -29,10 +29,10 @@ import jakarta.jms.MessageProducer;
 import jakarta.jms.Session;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import org.apache.fineract.avro.MessageV1;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.messaging.jms.MessageFactory;
@@ -54,7 +54,7 @@ import org.springframework.core.task.SimpleAsyncTaskExecutor;
 class JMSMultiExternalEventProducerTest {
 
     private static final int PRODUCER_COUNT = 3;
-    private final Random rnd = new Random();
+    private final SecureRandom rnd = new SecureRandom();
 
     @Mock
     private Destination destination;

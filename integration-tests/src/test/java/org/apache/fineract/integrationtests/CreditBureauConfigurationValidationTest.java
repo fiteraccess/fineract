@@ -23,11 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.client.feign.util.CallFailedRuntimeException;
 import org.apache.fineract.client.models.PostCreditBureauConfigurationRequest;
 import org.apache.fineract.client.models.PostCreditBureauLoanProductMappingRequest;
 import org.apache.fineract.client.models.PostOrganisationCreditBureauRequest;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.integrationtests.client.FeignIntegrationTest;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignCreditBureauHelper;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignLoanHelper;
@@ -38,8 +38,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-@Slf4j
 public class CreditBureauConfigurationValidationTest extends FeignIntegrationTest {
+
+    private static final SafeLogger log = SafeLogger.getLogger(CreditBureauConfigurationValidationTest.class);
 
     // Prerequisites - ThitsaWorks credit bureau is seeded in DB with ID 1
     private static final Long VALID_CREDIT_BUREAU_ID = 1L;
