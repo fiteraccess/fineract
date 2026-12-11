@@ -21,7 +21,7 @@ package org.apache.fineract.infrastructure.security.utils;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.cucumber.java8.En;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.security.exception.SqlValidationException;
 import org.apache.fineract.infrastructure.security.service.SqlValidator;
@@ -32,6 +32,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class SqlValidatorStepDefinitions implements En {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private static String randomString(int length, String chars) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(chars.charAt(RANDOM.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
 
     private static final Logger log = LoggerFactory.getLogger(SqlValidatorStepDefinitions.class);
 
@@ -52,7 +62,7 @@ public class SqlValidatorStepDefinitions implements En {
 
         When("Validating the partial statement", () -> {
             if (fuzzy != null && fuzzy > 0) {
-                String whitespaces = RandomStringUtils.random(fuzzy, '\n', '\r', '\t', ' ');
+                String whitespaces = randomString(fuzzy, "\n\r\t ");
                 statement = statement.replaceAll(" ", whitespaces);
             }
 

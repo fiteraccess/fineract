@@ -26,12 +26,12 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
 import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.api.MutableUriInfo;
@@ -49,6 +49,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link GetLoanByExternalIdCommandStrategy}.
  */
 public class GetLoanByExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * The query parameter provider.
@@ -134,10 +136,10 @@ public class GetLoanByExternalIdCommandStrategyTest {
             relativeUrl = relativeUrl + "?" + String.join("&", queryParams);
         }
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
 
         return br;

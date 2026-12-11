@@ -25,8 +25,8 @@ import static org.mockito.Mockito.when;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.portfolio.loanaccount.api.LoanTransactionsApiResource;
@@ -39,6 +39,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link CreateTransactionByLoanExternalIdCommandStrategy}.
  */
 public class CreateTransactionByLoanExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link CreateTransactionByLoanExternalIdCommandStrategy#execute} happy path scenario.
@@ -78,10 +80,10 @@ public class CreateTransactionByLoanExternalIdCommandStrategyTest {
         final BatchRequest br = new BatchRequest();
         String relativeUrl = "loans/external-id/" + loanExternalId + "/transactions?command=" + command;
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
 
         return br;

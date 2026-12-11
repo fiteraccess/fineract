@@ -25,8 +25,8 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
@@ -43,6 +43,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class ModifyLoanApplicationCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link ModifyLoanApplicationCommandStrategy#execute(BatchRequest, UriInfo)} happy path scenario.
      */
@@ -50,7 +52,7 @@ public class ModifyLoanApplicationCommandStrategyTest {
     @MethodSource("commandParamDataProvider")
     public void testExecuteSuccessScenario(final String command, final String responseBody) {
         final TestContext testContext = new TestContext();
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, command);
 
         given(testContext.loansApiResource.modifyLoanApplication(eq(loanId), eq(command), eq(request.getBody()))).willReturn(responseBody);
@@ -94,10 +96,10 @@ public class ModifyLoanApplicationCommandStrategyTest {
             relativeUrl = relativeUrl + "?command=" + queryParameter;
         }
 
-        batchRequest.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        batchRequest.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         batchRequest.setRelativeUrl(relativeUrl);
         batchRequest.setMethod(HttpMethod.PUT);
-        batchRequest.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        batchRequest.setReference(RANDOM.nextLong(10_000L, 100_000L));
         batchRequest.setBody("{\"fraud\": \"true\"}");
         return batchRequest;
     }

@@ -26,7 +26,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.portfolio.savings.api.SavingsAccountChargesApiResource;
@@ -40,6 +40,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class PaySavingsAccountChargeCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link PaySavingsAccountChargeCommandStrategy#execute} happy path scenario with paycharge command.
      */
@@ -48,8 +50,8 @@ public class PaySavingsAccountChargeCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long savingsAccountId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final Long savingsAccountChargeId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long savingsAccountId = RANDOM.nextLong(1_000L, 10_000L);
+        final Long savingsAccountChargeId = RANDOM.nextLong(1_000L, 10_000L);
         final String command = "paycharge";
         final BatchRequest request = getBatchRequest(savingsAccountId, savingsAccountChargeId, command);
         final String responseBody = "{\"savingsId\":51,\"resourceId\":47,\"changes\":{}}";
@@ -77,8 +79,8 @@ public class PaySavingsAccountChargeCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long savingsAccountId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final Long savingsAccountChargeId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long savingsAccountId = RANDOM.nextLong(1_000L, 10_000L);
+        final Long savingsAccountChargeId = RANDOM.nextLong(1_000L, 10_000L);
         final String command = "waive";
         final BatchRequest request = getBatchRequest(savingsAccountId, savingsAccountChargeId, command);
         final String responseBody = "{\"savingsId\":51,\"resourceId\":47,\"changes\":{}}";
@@ -103,12 +105,12 @@ public class PaySavingsAccountChargeCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long savingsAccountId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final Long savingsAccountChargeId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long savingsAccountId = RANDOM.nextLong(1_000L, 10_000L);
+        final Long savingsAccountChargeId = RANDOM.nextLong(1_000L, 10_000L);
 
         // URL without ?command=... — should return 501
         final BatchRequest request = new BatchRequest();
-        request.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        request.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         request.setRelativeUrl(String.format("savingsaccounts/%s/charges/%s", savingsAccountId, savingsAccountChargeId));
         request.setMethod(HttpMethod.POST);
         request.setBody("{\"transactionDate\":\"2026-03-16\",\"amount\":100}");
@@ -127,10 +129,10 @@ public class PaySavingsAccountChargeCommandStrategyTest {
      */
     private BatchRequest getBatchRequest(final Long savingsAccountId, final Long savingsAccountChargeId, final String command) {
         final BatchRequest br = new BatchRequest();
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(String.format("savingsaccounts/%s/charges/%s?command=%s", savingsAccountId, savingsAccountChargeId, command));
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"transactionDate\":\"2026-03-16\",\"amount\":100,\"locale\":\"en\",\"dateFormat\":\"yyyy-MM-dd\"}");
         return br;
     }

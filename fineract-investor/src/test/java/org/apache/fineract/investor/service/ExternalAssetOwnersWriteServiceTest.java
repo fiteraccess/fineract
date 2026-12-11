@@ -37,7 +37,7 @@ import static org.mockito.Mockito.when;
 import com.google.gson.JsonElement;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.math.BigDecimal;
-import java.math.RoundingMode;
+import java.security.SecureRandom;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -49,7 +49,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.cob.data.LoanDataForExternalTransfer;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -89,6 +88,16 @@ public class ExternalAssetOwnersWriteServiceTest {
 
     final LocalDate actualDate = LocalDate.now(ZoneId.systemDefault());
     private static final LocalDate FUTURE_DATE_9999_12_31 = LocalDate.of(9999, 12, 31);
+    private static final SecureRandom RANDOM = new SecureRandom();
+    private static final String ALPHANUMERIC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+    private static String randomAlphanumeric(int length) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(ALPHANUMERIC.charAt(RANDOM.nextInt(ALPHANUMERIC.length())));
+        }
+        return sb.toString();
+    }
 
     @BeforeEach
     public void setUp() {
@@ -608,16 +617,13 @@ public class ExternalAssetOwnersWriteServiceTest {
                 // purchaseRatio cannot be null
                 Arguments.of("value", "value", null, LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
                 // purchaseRatio length cannot be > 50
-                Arguments.of("value", "value", RandomStringUtils.secure().nextAlphanumeric(51),
-                        LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
+                Arguments.of("value", "value", randomAlphanumeric(51), LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
                 // transferExternalId length cannot be > 100
-                Arguments.of("value", RandomStringUtils.secure().nextAlphanumeric(101), "value",
-                        LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
+                Arguments.of("value", randomAlphanumeric(101), "value", LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
                 // ownerExternalId cannot be null
                 Arguments.of(null, "value", "value", LocalDate.now(ZoneId.systemDefault()).plusDays(1)),
                 // ownerExternalId length cannot be > 100
-                Arguments.of(RandomStringUtils.secure().nextAlphanumeric(101), "value", "value",
-                        LocalDate.now(ZoneId.systemDefault()).plusDays(1)));
+                Arguments.of(randomAlphanumeric(101), "value", "value", LocalDate.now(ZoneId.systemDefault()).plusDays(1)));
     }
 
     @Test
@@ -891,7 +897,7 @@ public class ExternalAssetOwnersWriteServiceTest {
     private ExternalAssetOwnerTransfer createExternalAssetOwnerTransfer(final TestContext testContext,
             final ExternalTransferStatus status) {
         ExternalAssetOwnerTransfer transfer = new ExternalAssetOwnerTransfer();
-        transfer.setExternalId(new ExternalId(RandomStringUtils.secure().nextAlphanumeric(10)));
+        transfer.setExternalId(new ExternalId(randomAlphanumeric(10)));
         transfer.setOwner(new ExternalAssetOwner());
         transfer.setStatus(status);
         transfer.setLoanId(testContext.loanId);
@@ -959,20 +965,19 @@ public class ExternalAssetOwnersWriteServiceTest {
         @InjectMocks
         private ExternalAssetOwnersWriteServiceImpl externalAssetOwnersWriteServiceImpl;
 
-        private static final BigDecimal PURCHASE_RATIO = BigDecimal
-                .valueOf(Float.parseFloat(RandomStringUtils.secure().nextNumeric(1, 3)) / 100).setScale(2, RoundingMode.HALF_UP);
+        private static final BigDecimal PURCHASE_RATIO = BigDecimal.valueOf(RANDOM.nextInt(100), 2);
         private static final String DATE_FORMAT = "yyyy-MM-dd";
         private static final String LOCALE = "de_DE";
 
         private final FromJsonHelper fromJsonHelper = new FromJsonHelper();
         private final ExternalAssetOwner externalAssetOwner = new ExternalAssetOwner();
-        private final Long loanId = Long.valueOf(RandomStringUtils.secure().nextNumeric(2));
-        private final String externalLoanId = RandomStringUtils.secure().nextAlphanumeric(10);
-        private final Long loanProductId = Long.valueOf(RandomStringUtils.secure().nextNumeric(2));
-        private final String loanProductShortName = RandomStringUtils.secure().nextAlphanumeric(10);
-        private final String ownerExternalId = RandomStringUtils.secure().nextAlphanumeric(10);
-        private final String transferExternalId = RandomStringUtils.secure().nextAlphanumeric(10);
-        private final String transferExternalGroupId = RandomStringUtils.secure().nextAlphanumeric(10);
+        private final Long loanId = RANDOM.nextLong(100L);
+        private final String externalLoanId = randomAlphanumeric(10);
+        private final Long loanProductId = RANDOM.nextLong(100L);
+        private final String loanProductShortName = randomAlphanumeric(10);
+        private final String ownerExternalId = randomAlphanumeric(10);
+        private final String transferExternalId = randomAlphanumeric(10);
+        private final String transferExternalGroupId = randomAlphanumeric(10);
         private final LocalDate settlementDate = LocalDate.parse("9999-08-22");
         private final String jsonCommand = String.format("""
                 {

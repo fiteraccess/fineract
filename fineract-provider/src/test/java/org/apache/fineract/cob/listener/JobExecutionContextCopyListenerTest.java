@@ -21,11 +21,10 @@ package org.apache.fineract.cob.listener;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -37,6 +36,16 @@ import org.springframework.batch.infrastructure.item.ExecutionContext;
 
 @ExtendWith(MockitoExtension.class)
 public class JobExecutionContextCopyListenerTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private static String randomString(int length, String chars) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(chars.charAt(RANDOM.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
 
     private static final List<String> STEP_EXECUTION_KEYS = List.of("BusinessDate", "IS_CATCH_UP");
 
@@ -90,10 +99,10 @@ public class JobExecutionContextCopyListenerTest {
      * @return the random Hash Map.
      */
     private Map<String, Object> createRandomHashmap() {
-        final Random random = new Random();
         final Map<String, Object> map = new HashMap<>();
-        for (int i = 0; i < random.nextInt(50); i++) {
-            map.put(RandomStringUtils.randomAlphanumeric(5), RandomStringUtils.randomAlphanumeric(5));
+        for (int i = 0; i < RANDOM.nextInt(50); i++) {
+            map.put(randomString(5, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"),
+                    randomString(5, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"));
         }
 
         return map;
