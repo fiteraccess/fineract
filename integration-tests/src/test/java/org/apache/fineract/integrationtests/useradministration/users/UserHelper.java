@@ -30,6 +30,7 @@ import org.apache.fineract.client.models.PostUsersRequest;
 import org.apache.fineract.client.models.PostUsersResponse;
 import org.apache.fineract.client.util.JSON;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.useradministration.roles.RolesHelper;
 import org.junit.jupiter.api.Assertions;
@@ -43,7 +44,9 @@ public final class UserHelper {
     private static final String READ_LOAN_PERMISSION = "READ_LOAN";
 
     public static final String SIMPLE_USER_NAME = Utils.uniqueRandomStringGenerator("NotificationUser", 4);
-    public static final String SIMPLE_USER_PASSWORD = "QwE!5rTy#9uP0";
+    // Generated once per JVM (the simple user is created once per JVM, see SIMPLE_USER_CREATED) and kept as char[] so
+    // it only becomes a String at the moment an API requires one.
+    private static final char[] SIMPLE_USER_PASSWORD = TestPasswordGenerator.generate();
     private static boolean SIMPLE_USER_CREATED = false;
 
     private UserHelper() {}
@@ -162,22 +165,21 @@ public final class UserHelper {
     @Deprecated(forRemoval = true)
     public static RequestSpecification getSimpleUserWithoutBypassPermission(final RequestSpecification requestSpec,
             final ResponseSpecification responseSpec) {
-        String password = SIMPLE_USER_PASSWORD;
         if (!SIMPLE_USER_CREATED) {
             GetOfficesResponse headOffice = OfficeHelper.getHeadOffice();
             String simpleRoleId = createSimpleRole(requestSpec, responseSpec);
             PostUsersRequest createUserRequest = new PostUsersRequest().username(SIMPLE_USER_NAME)
                     .firstname(Utils.randomFirstNameGenerator()).lastname(Utils.randomLastNameGenerator()).email("whatever@mifos.org")
-                    .password(password).repeatPassword(password).sendPasswordToEmail(false).roles(List.of(Long.valueOf(simpleRoleId)))
-                    .officeId(headOffice.getId());
+                    .password(String.valueOf(SIMPLE_USER_PASSWORD)).repeatPassword(String.valueOf(SIMPLE_USER_PASSWORD))
+                    .sendPasswordToEmail(false).roles(List.of(Long.valueOf(simpleRoleId))).officeId(headOffice.getId());
 
             PostUsersResponse userCreationResponse = UserHelper.createUser(requestSpec, responseSpec, createUserRequest);
             Assertions.assertNotNull(userCreationResponse.getResourceId());
             SIMPLE_USER_CREATED = true;
         }
         RequestSpecification responseRequestSpec = new RequestSpecBuilder().setContentType(ContentType.JSON).build();
-        responseRequestSpec.header("Authorization",
-                "Basic " + Utils.loginIntoServerAndGetBase64EncodedAuthenticationKey(SIMPLE_USER_NAME, password));
+        responseRequestSpec.header("Authorization", "Basic "
+                + Utils.loginIntoServerAndGetBase64EncodedAuthenticationKey(SIMPLE_USER_NAME, String.valueOf(SIMPLE_USER_PASSWORD)));
         return responseRequestSpec;
     }
 

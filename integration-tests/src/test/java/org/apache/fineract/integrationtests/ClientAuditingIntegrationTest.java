@@ -33,6 +33,7 @@ import org.apache.fineract.integrationtests.client.feign.helpers.FeignStaffHelpe
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignUserHelper;
 import org.apache.fineract.integrationtests.client.feign.modules.ClientRequestBuilders;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ public class ClientAuditingIntegrationTest extends FeignIntegrationTest {
     private static final Logger LOG = LoggerFactory.getLogger(ClientAuditingIntegrationTest.class);
     private static final Long SUPER_USER_ROLE_ID = 1L;
     private static final Long ADMIN_USER_ID = 1L;
-    private static final String PASSWORD = "A1b2c3d4e5f$";
+    private static final String PASSWORD = String.valueOf(TestPasswordGenerator.generate());
 
     private FeignClientHelper clientHelper;
     private FeignStaffHelper staffHelper;

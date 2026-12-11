@@ -41,6 +41,7 @@ import org.apache.fineract.integrationtests.client.feign.modules.FeignErrors;
 import org.apache.fineract.integrationtests.client.feign.modules.FeignErrors.ReportedError;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.useradministration.service.AppUserConstants;
 import org.junit.jupiter.api.AfterEach;
@@ -145,7 +146,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
     public void testApplicationUserCanUpdateOwnPassword() {
         // Admin creates a new user with an empty role
         Long roleId = FeignRoleHelper.createRole();
-        String originalPassword = "QwE!5rTy#9uP0";
+        String originalPassword = String.valueOf(TestPasswordGenerator.generate());
         String simpleUsername = Utils.uniqueRandomStringGenerator("NotificationUser", 4);
         GetOfficesResponse headOffice = OfficeHelper.getHeadOffice();
         PostUsersRequest createUserRequest = new PostUsersRequest().username(simpleUsername).firstname(Utils.randomFirstNameGenerator())
@@ -157,7 +158,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
         Assertions.assertNotNull(userId);
 
         // User updates its own password
-        String updatedPassword = "QwE!5rTy#9uP0u";
+        String updatedPassword = String.valueOf(TestPasswordGenerator.generate());
         PutUsersUserIdResponse putUsersUserIdResponse = ok(() -> clientFor(simpleUsername, originalPassword).users().updateUser(userId,
                 new PutUsersUserIdRequest().password(updatedPassword).repeatPassword(updatedPassword)));
         Assertions.assertNotNull(putUsersUserIdResponse.getResourceId());
@@ -175,7 +176,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
     public void testApplicationUserCanChangeOwnPassword() {
         // Admin creates a new user with an empty role
         Long roleId = FeignRoleHelper.createRole();
-        String originalPassword = "QwE!5rTy#9uP0";
+        String originalPassword = String.valueOf(TestPasswordGenerator.generate());
         String simpleUsername = Utils.uniqueRandomStringGenerator("NotificationUser", 4);
         GetOfficesResponse headOffice = OfficeHelper.getHeadOffice();
         PostUsersRequest createUserRequest = new PostUsersRequest().username(simpleUsername).firstname(Utils.randomFirstNameGenerator())
@@ -188,7 +189,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
 
         // User changes its own password
 
-        String updatedPassword = "pX268-4Pfv|kF6";
+        String updatedPassword = String.valueOf(TestPasswordGenerator.generate());
         ChangePwdUsersUserIdResponse changePwdUsersUserIdResponse = ok(() -> clientFor(simpleUsername, originalPassword).users()
                 .changePasswordUser(userId, new ChangePwdUsersUserIdRequest().password(updatedPassword).repeatPassword(updatedPassword)));
         Assertions.assertNotNull(changePwdUsersUserIdResponse.getResourceId());
@@ -206,7 +207,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
     public void testApplicationUserShallNotBeAbleToChangeItsOwnRoles() {
         // Admin creates a new user with one role assigned
         Long roleId = FeignRoleHelper.createRole();
-        String password = "QwE!5rTy#9uP0";
+        String password = String.valueOf(TestPasswordGenerator.generate());
         String simpleUsername = Utils.uniqueRandomStringGenerator("NotificationUser", 4);
         GetOfficesResponse headOffice = OfficeHelper.getHeadOffice();
         PostUsersRequest createUserRequest = new PostUsersRequest().username(simpleUsername).firstname(Utils.randomFirstNameGenerator())
@@ -231,7 +232,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
 
     @Test
     public void testUserCreationWithValidPassword() {
-        String validPassword = "Abcdef1#2$3%XYZ";
+        String validPassword = String.valueOf(TestPasswordGenerator.generate());
 
         PostUsersRequest createUserRequest = FeignUserHelper.buildUserRequest(validPassword);
         PostUsersResponse userCreationResponse = FeignUserHelper.createUser(createUserRequest);

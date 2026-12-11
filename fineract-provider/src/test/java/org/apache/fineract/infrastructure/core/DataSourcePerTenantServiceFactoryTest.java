@@ -35,6 +35,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.UUID;
 import javax.sql.DataSource;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
@@ -62,8 +63,8 @@ public class DataSourcePerTenantServiceFactoryTest {
     public static final String MASTER_DB_SERVER = "localhost";
     public static final String MASTER_DB_SERVER_PORT = "5432";
     public static final String MASTER_DB_SCHEMA_NAME = "fineract_tenants";
-    public static final String MASTER_DB_USERNAME = "root";
-    public static final String MASTER_DB_PASSWORD = "password";
+    public static final String MASTER_DB_USERNAME = UUID.randomUUID().toString();
+    public static final String MASTER_DB_PASSWORD = UUID.randomUUID().toString();
     public static final String MASTER_DB_CONN_PARAMS = "something";
     public static final String MASTER_DB_JDBC_URL = "jdbc:postgresql://" + MASTER_DB_SERVER + ":" + MASTER_DB_SERVER_PORT + "/"
             + MASTER_DB_SCHEMA_NAME + "?" + MASTER_DB_CONN_PARAMS;
@@ -71,8 +72,8 @@ public class DataSourcePerTenantServiceFactoryTest {
     public static final String READONLY_DB_SERVER = "localhost-readonly";
     public static final String READONLY_DB_SERVER_PORT = "5432-readonly";
     public static final String READONLY_DB_SCHEMA_NAME = "fineract_tenants-readonly";
-    public static final String READONLY_DB_USERNAME = "root-readonly";
-    public static final String READONLY_DB_PASSWORD = "password-readonly";
+    public static final String READONLY_DB_USERNAME = UUID.randomUUID().toString();
+    public static final String READONLY_DB_PASSWORD = UUID.randomUUID().toString();
     public static final String READONLY_DB_CONN_PARAMS = "something-readonly";
     public static final String READONLY_DB_JDBC_URL = "jdbc:postgresql://" + READONLY_DB_SERVER + ":" + READONLY_DB_SERVER_PORT + "/"
             + READONLY_DB_SCHEMA_NAME + "?" + READONLY_DB_CONN_PARAMS;
@@ -87,7 +88,7 @@ public class DataSourcePerTenantServiceFactoryTest {
     public static final String MASTER_DB_CONN_TEST_QUERY = "SELECT 1";
     public static final boolean MASTER_DB_AUTO_COMMIT_ENABLED = true;
 
-    public static final String MASTER_MASTER_PASSWORD = "fineract";
+    public static final String MASTER_MASTER_PASSWORD = UUID.randomUUID().toString();
 
     public static final String MASTER_ENCRYPTION = "AES/CBC/PKCS5Padding";
     public static final FineractPlatformTenant TENANT = new FineractPlatformTenant(1L, "", "", "", null);

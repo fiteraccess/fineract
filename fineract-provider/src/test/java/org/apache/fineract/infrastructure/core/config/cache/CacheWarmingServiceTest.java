@@ -32,6 +32,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -228,7 +229,8 @@ class CacheWarmingServiceTest {
         when(userRepository.fetchSystemUser()).thenReturn(systemUser);
 
         ThreadLocalContextUtil.setTenant(testTenant);
-        UsernamePasswordAuthenticationToken existingAuthentication = new UsernamePasswordAuthenticationToken("caller", "secret");
+        String credential = UUID.randomUUID().toString();
+        UsernamePasswordAuthenticationToken existingAuthentication = new UsernamePasswordAuthenticationToken("caller", credential);
         SecurityContextHolder.getContext().setAuthentication(existingAuthentication);
 
         cacheWarmingService.onApplicationEvent(applicationReadyEvent);

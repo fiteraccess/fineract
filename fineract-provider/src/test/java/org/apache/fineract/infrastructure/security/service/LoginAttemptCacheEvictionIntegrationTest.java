@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
@@ -60,6 +61,9 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
  */
 @SpringJUnitConfig(LoginAttemptCacheEvictionIntegrationTest.Config.class)
 class LoginAttemptCacheEvictionIntegrationTest {
+
+    // Mocked authentication: any credential works, so generate one instead of hard-coding it.
+    private static final String CREDENTIAL = UUID.randomUUID().toString();
 
     private static final String USERS = "users";
     private static final String USERS_BY_USERNAME = "usersByUsername";
@@ -124,7 +128,7 @@ class LoginAttemptCacheEvictionIntegrationTest {
         user.updateLoginRetryLimitEnabled(true);
         when(appUserRepository.findAppUserByName("mifos")).thenReturn(user);
 
-        publisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(new UsernamePasswordAuthenticationToken("mifos", "wrong"),
+        publisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(new UsernamePasswordAuthenticationToken("mifos", CREDENTIAL),
                 new BadCredentialsException("bad")));
 
         assertEquals(1, user.getFailedLoginAttempts());
@@ -138,8 +142,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
         user.updateLoginRetryLimitEnabled(true);
         user.registerFailedLoginAttempt(10);
 
-        publisher
-                .publishEvent(new AuthenticationSuccessEvent(new UsernamePasswordAuthenticationToken(user, "pass", user.getAuthorities())));
+        publisher.publishEvent(
+                new AuthenticationSuccessEvent(new UsernamePasswordAuthenticationToken(user, CREDENTIAL, user.getAuthorities())));
 
         assertEquals(0, user.getFailedLoginAttempts());
         assertNull(cacheManager.getCache(USERS).get("office"));
@@ -150,7 +154,7 @@ class LoginAttemptCacheEvictionIntegrationTest {
     void failedLoginThatChangesNothingKeepsTheCaches() {
         when(configurationDomainService.isMaxLoginRetriesEnabled()).thenReturn(false);
 
-        publisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(new UsernamePasswordAuthenticationToken("mifos", "wrong"),
+        publisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(new UsernamePasswordAuthenticationToken("mifos", CREDENTIAL),
                 new BadCredentialsException("bad")));
 
         assertNotNull(cacheManager.getCache(USERS).get("office"));
@@ -158,7 +162,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
     }
 
     private static AppUser user(final String username) {
-        final User springUser = new User(username, "pass", true, true, true, true, List.of(new SimpleGrantedAuthority("ALL_FUNCTIONS")));
+        final User springUser = new User(username, CREDENTIAL, true, true, true, true,
+                List.of(new SimpleGrantedAuthority("ALL_FUNCTIONS")));
         return new AppUser(mock(Office.class), springUser, new HashSet<>(), "user@example.com", "First", "Last", null, false, false);
     }
 }

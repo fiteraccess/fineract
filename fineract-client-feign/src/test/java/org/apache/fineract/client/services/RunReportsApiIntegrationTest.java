@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.client.feign.FineractFeignClientConfig;
 import org.apache.fineract.client.feign.services.RunReportsApi;
@@ -43,6 +44,10 @@ import org.junit.jupiter.api.Test;
 @Tag("integration")
 class RunReportsApiIntegrationTest {
 
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
+
     private WireMockServer wireMockServer;
     private FineractFeignClientConfig config;
 
@@ -50,7 +55,7 @@ class RunReportsApiIntegrationTest {
     void setUp() {
         wireMockServer = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
         wireMockServer.start();
-        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials("test", "test")
+        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials(username, secret)
                 .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
     }
 

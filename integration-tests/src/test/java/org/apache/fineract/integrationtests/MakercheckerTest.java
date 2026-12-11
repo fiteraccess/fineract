@@ -49,6 +49,7 @@ import org.apache.fineract.integrationtests.client.feign.modules.ClientRequestBu
 import org.apache.fineract.integrationtests.client.feign.modules.SavingsRequestBuilders;
 import org.apache.fineract.integrationtests.client.feign.modules.SavingsTestData;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,7 +60,7 @@ public class MakercheckerTest extends FeignIntegrationTest {
 
     private static final String START_DATE_STRING = "03 June 2023";
     private static final String TRANSACTION_DATE_STRING = "05 June 2023";
-    private static final String PASSWORD = "A1b2c3d4e5f$";
+    private static final String PASSWORD = String.valueOf(TestPasswordGenerator.generate());
     private FeignClientHelper clientHelper;
     private FeignStaffHelper staffHelper;
     private FeignSavingsProductHelper savingsProductHelper;

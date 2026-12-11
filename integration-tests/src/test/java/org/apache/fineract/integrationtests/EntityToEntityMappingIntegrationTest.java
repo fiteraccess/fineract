@@ -35,6 +35,7 @@ import org.apache.fineract.integrationtests.client.feign.helpers.FeignOfficeHelp
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignRoleHelper;
 import org.apache.fineract.integrationtests.client.feign.helpers.FeignUserHelper;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +46,7 @@ import org.junit.jupiter.api.Test;
 public class EntityToEntityMappingIntegrationTest extends FeignLoanTestBase {
 
     private static final String OFFICE_ACCESS_TO_LOAN_PRODUCTS = "office_access_to_loan_products";
-    private static final String PASSWORD = "Test@1234#XY";
+    private static final String PASSWORD = String.valueOf(TestPasswordGenerator.generate());
 
     @Test
     public void testOfficeUserSeesOnlyOwnOfficeMappings() {

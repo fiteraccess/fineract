@@ -62,6 +62,10 @@ public class TwoFactorAuthenticationTest {
     public static final String TENANT_IDENTIFIER = TENANT_PARAM_NAME + '=' + DEFAULT_TENANT;
     private static final String LOGIN_URL = "/fineract-provider/api/v1/authentication?" + TENANT_IDENTIFIER;
     private static final String HEALTH_URL = "/fineract-provider/actuator/health";
+
+    // Default admin of the test server; override with BACKEND_USERNAME / BACKEND_PASSWORD (same as integration-tests).
+    private static final String ADMIN_USERNAME = getValueFromEnvOrDefault("BACKEND_USERNAME", "mifos");
+    private static final String ADMIN_PASSWORD = getValueFromEnvOrDefault("BACKEND_PASSWORD", "password");
     private static final ServerSetup SMTP_SETUP = ServerSetupTest.SMTP.createCopy("0.0.0.0");
 
     @RegisterExtension
@@ -77,8 +81,9 @@ public class TwoFactorAuthenticationTest {
 
         // Login with basic authentication
         awaitSpringBootActuatorHealthyUp();
-        String json = RestAssured.given().contentType(ContentType.JSON).body("{\"username\":\"mifos\", \"password\":\"password\"}").expect()
-                .log().ifError().when().post(LOGIN_URL).asString();
+        String json = RestAssured.given().contentType(ContentType.JSON)
+                .body("{\"username\":\"" + ADMIN_USERNAME + "\", \"password\":\"" + ADMIN_PASSWORD + "\"}").expect().log().ifError().when()
+                .post(LOGIN_URL).asString();
         assertFalse(StringUtils.isBlank(json));
 
         this.basicAuthenticationKey = JsonPath.with(json).get("base64EncodedAuthenticationKey");
@@ -109,8 +114,9 @@ public class TwoFactorAuthenticationTest {
 
     @Test
     public void testCheckTwofactorEnabled() {
-        String json = RestAssured.given().contentType(ContentType.JSON).body("{\"username\":\"mifos\", \"password\":\"password\"}").expect()
-                .log().ifError().when().post("/fineract-provider/api/v1/authentication?" + TENANT_IDENTIFIER).asString();
+        String json = RestAssured.given().contentType(ContentType.JSON)
+                .body("{\"username\":\"" + ADMIN_USERNAME + "\", \"password\":\"" + ADMIN_PASSWORD + "\"}").expect().log().ifError().when()
+                .post("/fineract-provider/api/v1/authentication?" + TENANT_IDENTIFIER).asString();
         assertFalse(StringUtils.isBlank(json));
         Boolean key = JsonPath.with(json).get("isTwoFactorAuthenticationRequired");
         assertEquals(true, key);
@@ -301,5 +307,9 @@ public class TwoFactorAuthenticationTest {
         final String json = given().spec(requestSpec).body(jsonBodyToSend).expect().spec(responseSpec).log().ifError().when().put(putURL)
                 .andReturn().asString();
         return (T) JsonPath.from(json).get(jsonAttributeToGetBack);
+    }
+
+    private static String getValueFromEnvOrDefault(final String key, final String defaultValue) {
+        return System.getenv(key) == null ? defaultValue : System.getenv(key);
     }
 }

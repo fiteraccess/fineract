@@ -27,6 +27,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import java.util.UUID;
 import org.apache.fineract.infrastructure.core.domain.TenantOidcConfig;
 import org.apache.fineract.infrastructure.security.domain.OidcFederationType;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,6 +42,9 @@ class TenantOidcConfigServiceTest {
 
     private static final String ISSUER = "https://keycloak.example.com/realms/tenant-a";
     private static final String TENANT_ID = "tenant_a";
+    // Encryptor is mocked: generate the client secrets instead of hard-coding them.
+    private static final String PLAIN_SECRET = UUID.randomUUID().toString();
+    private static final String ENCRYPTED_SECRET = UUID.randomUUID().toString();
 
     @Mock
     private TenantOidcConfigRepository repository;
@@ -55,7 +59,7 @@ class TenantOidcConfigServiceTest {
     @BeforeEach
     void setUp() {
         sampleConfig = TenantOidcConfig.builder().id(1L).tenantId(TENANT_ID).providerType(OidcFederationType.KEYCLOAK).issuerUri(ISSUER)
-                .clientId("fineract-client").clientSecret("encrypted-secret").usernameClaim("preferred_username")
+                .clientId("fineract-client").clientSecret(ENCRYPTED_SECRET).usernameClaim("preferred_username")
                 .scopes("openid,profile,email").enabled(true).build();
     }
 
@@ -113,15 +117,15 @@ class TenantOidcConfigServiceTest {
     @Test
     void encryptsClientSecretBeforeSaving() {
         TenantOidcConfig newConfig = TenantOidcConfig.builder().tenantId(TENANT_ID).providerType(OidcFederationType.KEYCLOAK)
-                .issuerUri(ISSUER).clientId("client").clientSecret("plain-secret").usernameClaim("preferred_username").scopes("openid")
+                .issuerUri(ISSUER).clientId("client").clientSecret(PLAIN_SECRET).usernameClaim("preferred_username").scopes("openid")
                 .enabled(true).build();
 
-        when(passwordEncryptor.encrypt("plain-secret")).thenReturn("encrypted-secret");
+        when(passwordEncryptor.encrypt(PLAIN_SECRET)).thenReturn(ENCRYPTED_SECRET);
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         service.save(newConfig);
 
-        verify(passwordEncryptor).encrypt("plain-secret");
+        verify(passwordEncryptor).encrypt(PLAIN_SECRET);
         verify(repository).save(any(TenantOidcConfig.class));
     }
 
@@ -135,9 +139,9 @@ class TenantOidcConfigServiceTest {
         // Save triggers cache eviction for that issuer
         TenantOidcConfig updated = TenantOidcConfig.builder()
                 .id(1L).tenantId(TENANT_ID).providerType(OidcFederationType.KEYCLOAK)
-                .issuerUri(ISSUER).clientId("client").clientSecret("new-secret")
+                .issuerUri(ISSUER).clientId("client").clientSecret(UUID.randomUUID().toString())
                 .usernameClaim("preferred_username").scopes("openid").enabled(true).build();
-        when(passwordEncryptor.encrypt(any())).thenReturn("enc");
+        when(passwordEncryptor.encrypt(any())).thenReturn(ENCRYPTED_SECRET);
         when(repository.save(any())).thenReturn(updated);
 
         service.save(updated);
@@ -166,11 +170,11 @@ class TenantOidcConfigServiceTest {
 
     @Test
     void decryptsClientSecretViaEncryptor() {
-        when(passwordEncryptor.decrypt("encrypted-secret")).thenReturn("plain-secret");
+        when(passwordEncryptor.decrypt(ENCRYPTED_SECRET)).thenReturn(PLAIN_SECRET);
 
         String result = service.decryptClientSecret(sampleConfig);
 
-        assertThat(result).isEqualTo("plain-secret");
+        assertThat(result).isEqualTo(PLAIN_SECRET);
     }
 
     @Test

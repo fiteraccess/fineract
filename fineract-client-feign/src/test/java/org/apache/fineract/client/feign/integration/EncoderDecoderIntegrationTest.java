@@ -34,6 +34,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.client.feign.FineractFeignClientConfig;
 import org.junit.jupiter.api.AfterEach;
@@ -43,6 +44,10 @@ import org.junit.jupiter.api.Test;
 
 @Tag("integration")
 class EncoderDecoderIntegrationTest {
+
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
 
     private WireMockServer wireMockServer;
     private String baseUrl;
@@ -54,8 +59,8 @@ class EncoderDecoderIntegrationTest {
         wireMockServer.start();
         baseUrl = "http://localhost:" + wireMockServer.port();
 
-        config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials("testuser", "testpass")
-                .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+        config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS).build();
     }
 
     @AfterEach
