@@ -25,9 +25,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.ActionContext;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.event.business.domain.loan.LoanDelinquencyRangeChangeBusinessEvent;
@@ -40,10 +40,11 @@ import org.apache.fineract.portfolio.loanaccount.domain.Loan;
 import org.apache.fineract.portfolio.loanaccount.domain.LoanAccountDomainService;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class SetLoanDelinquencyTagsBusinessStep implements LoanCOBBusinessStep {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SetLoanDelinquencyTagsBusinessStep.class);
 
     private final LoanAccountDomainService loanAccountDomainService;
     private final DelinquencyEffectivePauseHelper delinquencyEffectivePauseHelper;

@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.text.StringEscapeUtils;
 import org.apache.fineract.client.feign.FineractFeignClient;
 import org.apache.fineract.client.models.BusinessStep;
 import org.apache.fineract.client.models.BusinessStepRequest;
@@ -115,6 +116,6 @@ public class WorkFlowJobHelper {
                 .collect(Collectors.toList());//
 
         log.debug("Business steps has been CHANGED to the following:");
-        changes.forEach(e -> log.debug(e));
+        changes.forEach(e -> log.debug("{}", StringEscapeUtils.escapeJava(e)));
     }
 }

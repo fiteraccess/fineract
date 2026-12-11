@@ -20,8 +20,8 @@ package org.apache.fineract.portfolio.savings.service.synapse;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.time.LocalDate;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.portfolio.savings.data.synapse.SynapseBatchPostingResponse;
 import org.apache.fineract.portfolio.savings.data.synapse.SynapseBusinessDateRequest;
@@ -46,8 +46,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.client.RestTemplate;
 
-@Slf4j
 public class SynapseTransactionClient {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseTransactionClient.class);
 
     private static final String BATCH_ENDPOINT_PATH = "/api/v1/proxy/savings/interest-postings:batch";
     private static final String DORMANCY_ENDPOINT_PATH = "/api/v1/proxy/savings/dormancy-statuses";
