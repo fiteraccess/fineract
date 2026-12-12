@@ -111,7 +111,7 @@ class EncryptionUtilTest {
         String legacy = LEGACY_FIXTURES.getProperty("unicode." + cipherType);
 
         assertThat(EncryptionUtil.decryptFromBase64(cipherType, legacyMasterPassword(), legacy))
-                .isEqualTo("s3cr3t-P\u00e4ssw\u00f6rd/with+base64=chars");
+                .isEqualTo("s3cr3t-Pässwörd/with+base64=chars");
     }
 
     private static String legacyMasterPassword() {
