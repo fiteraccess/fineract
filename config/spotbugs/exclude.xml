@@ -102,4 +102,13 @@
     <Match>
         <Bug pattern="UR_UNINIT_READ" />
     </Match>
+    <!-- SafeLogger is a delegating wrapper around an SLF4J Logger: it must pass caller-supplied format strings and
+         argument arrays through, which the SLF4J bug patterns cannot tell apart from misuse. -->
+    <Match>
+        <Or>
+            <Class name="org.apache.fineract.infrastructure.core.logging.SafeLogger" />
+            <Class name="org.apache.fineract.infrastructure.core.logging.SafeLoggerTest" />
+        </Or>
+        <Bug pattern="SLF4J_FORMAT_SHOULD_BE_CONST,SLF4J_UNKNOWN_ARRAY,SLF4J_LOGGER_SHOULD_BE_FINAL" />
+    </Match>
 </FindBugsFilter>

@@ -991,7 +991,6 @@ public class ExternalAssetOwnersWriteServiceTest {
                 }
                 """, settlementDate, ownerExternalId, transferExternalId, transferExternalGroupId, PURCHASE_RATIO, DATE_FORMAT, LOCALE);
 
-        @SuppressFBWarnings("CT_CONSTRUCTOR_THROW")
         TestContext() {
             MockitoAnnotations.openMocks(this);
             final JsonElement jsonCommandElement = fromJsonHelper.parse(jsonCommand);

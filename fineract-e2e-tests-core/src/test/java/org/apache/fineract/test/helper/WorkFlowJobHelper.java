@@ -116,6 +116,6 @@ public class WorkFlowJobHelper {
                 .collect(Collectors.toList());//
 
         log.debug("Business steps has been CHANGED to the following:");
-        changes.forEach(e -> log.debug("{}", StringEscapeUtils.escapeJava(e)));
+        changes.forEach(e -> log.debug("Change: {}", StringEscapeUtils.escapeJava(e)));
     }
 }

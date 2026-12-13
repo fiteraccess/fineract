@@ -28,7 +28,7 @@ import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.StringReader;
+import java.io.Reader;
 
 public final class BodyCachingHttpServletRequestWrapper extends HttpServletRequestWrapper {
 
@@ -49,7 +49,7 @@ public final class BodyCachingHttpServletRequestWrapper extends HttpServletReque
     @Override
     public BufferedReader getReader() throws IOException {
         // Decode the cached body up front: the returned reader holds no stream that would need closing (CWE-404).
-        return new BufferedReader(new StringReader(new String(cachedBody, UTF_8)));
+        return new BufferedReader(Reader.of(new String(cachedBody, UTF_8)));
     }
 
     public void resetStream() {

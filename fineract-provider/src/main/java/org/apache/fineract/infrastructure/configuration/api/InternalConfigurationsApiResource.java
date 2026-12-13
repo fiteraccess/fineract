@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.configuration.api;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.PUT;
@@ -54,7 +53,6 @@ public class InternalConfigurationsApiResource implements InitializingBean {
     private final MoneyHelperInitializationService moneyHelperInitializationService;
 
     @Override
-    @SuppressFBWarnings("SLF4J_SIGN_ONLY_FORMAT")
     public void afterPropertiesSet() throws Exception {
         log.warn("------------------------------------------------------------");
         log.warn("                                                            ");
@@ -72,7 +70,6 @@ public class InternalConfigurationsApiResource implements InitializingBean {
     @Produces({ MediaType.APPLICATION_JSON })
     @Operation(summary = "Update internal global configuration", operationId = "updateInternalGlobalConfiguration")
     @AlternativeOperationId("updateGlobalConfiguration")
-    @SuppressFBWarnings("SLF4J_SIGN_ONLY_FORMAT")
     @CacheEvict(value = CacheConfig.CONFIG_BY_NAME_CACHE_NAME, allEntries = true)
     public Response updateGlobalConfiguration(@PathParam("configName") String configName, @PathParam("configValue") Long configValue) {
         log.warn("------------------------------------------------------------");
