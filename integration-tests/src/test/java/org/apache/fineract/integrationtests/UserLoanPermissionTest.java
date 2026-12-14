@@ -42,13 +42,14 @@ import org.apache.fineract.integrationtests.client.feign.FeignLoanTestBase;
 import org.apache.fineract.integrationtests.client.feign.modules.LoanRequestBuilders;
 import org.apache.fineract.integrationtests.client.feign.modules.LoanTestData.SupportedInterestRefundTypesItem;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class UserLoanPermissionTest extends FeignLoanTestBase {
 
-    private static final String TEST_USER_PASSWORD = "AKleRbDhK421$";
+    private static final String TEST_USER_PASSWORD = String.valueOf(TestPasswordGenerator.generate());
     private static final Long HEAD_OFFICE_ID = 1L;
 
     Long clientId;

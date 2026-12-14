@@ -20,12 +20,12 @@ package org.apache.fineract.infrastructure.core.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Random;
+import java.security.SecureRandom;
 import org.junit.jupiter.api.Test;
 
 class HashingServiceTest {
 
-    private final Random rnd = new Random();
+    private final SecureRandom rnd = new SecureRandom();
 
     private HashingService underTest = new HashingService();
 

@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -42,6 +42,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class GetWorkingCapitalLoanByIdCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link GetWorkingCapitalLoanByIdCommandStrategy#execute} happy path scenario without query params.
      */
@@ -50,7 +52,7 @@ public class GetWorkingCapitalLoanByIdCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, null);
         final WorkingCapitalLoanData loanData = WorkingCapitalLoanData.builder().id(loanId).build();
         final String serializedResponse = "{\"id\":" + loanId + "}";
@@ -79,7 +81,7 @@ public class GetWorkingCapitalLoanByIdCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, "associations=all");
         final WorkingCapitalLoanData loanData = WorkingCapitalLoanData.builder().id(loanId).build();
         final String serializedResponse = "{\"id\":" + loanId + "}";
@@ -112,10 +114,10 @@ public class GetWorkingCapitalLoanByIdCommandStrategyTest {
         if (queryParams != null) {
             relativeUrl = relativeUrl + "?" + queryParams;
         }
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
         return br;
     }

@@ -29,6 +29,7 @@ import com.nimbusds.jwt.PlainJWT;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.config.FineractProperties.FineractSecurityProperties.FineractSecurityOidcFederationProperties;
 import org.apache.fineract.infrastructure.core.config.FineractProperties.FineractSecurityProperties.FineractSecurityOidcFederationProperties.OidcIssuerProperties;
@@ -246,9 +247,9 @@ class DynamicJwtIssuerAuthenticationManagerResolverTest {
     }
 
     private TenantOidcConfig keycloakConfig() {
+        // explicit jwksUri avoids OIDC discovery HTTP call; the client secret is never used, so it is generated
         return TenantOidcConfig.builder().id(1L).tenantId("tenant_a").providerType(OidcFederationType.KEYCLOAK).issuerUri(ISSUER_KEYCLOAK)
-                .clientId("fineract-client").clientSecret("enc-secret").jwksUri(JWKS_URI) // explicit jwksUri avoids
-                                                                                          // OIDC discovery HTTP call
+                .clientId("fineract-client").clientSecret(UUID.randomUUID().toString()).jwksUri(JWKS_URI)
                 .usernameClaim("preferred_username").scopes("openid,profile,email").enabled(true).build();
     }
 

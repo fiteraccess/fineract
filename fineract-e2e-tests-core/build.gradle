@@ -71,6 +71,7 @@ dependencies {
     testImplementation 'io.github.openfeign:feign-jackson:13.12'
     testImplementation 'org.apache.httpcomponents:httpclient'
     testImplementation 'org.apache.commons:commons-lang3'
+    testImplementation 'org.apache.commons:commons-text'
     testImplementation 'com.google.guava:guava'
     testImplementation ('com.googlecode.json-simple:json-simple:1.1.1') {
         exclude group: 'junit', module: 'junit'

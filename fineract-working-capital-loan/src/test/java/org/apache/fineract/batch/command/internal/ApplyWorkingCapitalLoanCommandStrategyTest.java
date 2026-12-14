@@ -24,7 +24,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -39,6 +39,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link ApplyWorkingCapitalLoanCommandStrategy}.
  */
 public class ApplyWorkingCapitalLoanCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link ApplyWorkingCapitalLoanCommandStrategy#execute} happy path scenario.
@@ -73,7 +75,7 @@ public class ApplyWorkingCapitalLoanCommandStrategyTest {
      */
     private BatchRequest getBatchRequest() {
         final BatchRequest br = new BatchRequest();
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl("working-capital-loans");
         br.setMethod(HttpMethod.POST);
         br.setBody("{\"clientId\":1,\"productId\":1,\"principal\":1000,\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\","

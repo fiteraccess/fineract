@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.UUID;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
@@ -50,6 +51,9 @@ import org.springframework.security.core.userdetails.User;
 
 @ExtendWith(MockitoExtension.class)
 class LoginAttemptEventListenerTest {
+
+    // Mocked authentication: any credential works, so generate one instead of hard-coding it.
+    private static final String CREDENTIAL = UUID.randomUUID().toString();
 
     @Mock
     private ConfigurationDomainService configurationDomainService;
@@ -82,7 +86,7 @@ class LoginAttemptEventListenerTest {
         when(appUserRepository.findAppUserByName("user")).thenReturn(user);
 
         AuthenticationFailureBadCredentialsEvent failureEvent = new AuthenticationFailureBadCredentialsEvent(
-                new UsernamePasswordAuthenticationToken("user", "bad"), new BadCredentialsException("bad"));
+                new UsernamePasswordAuthenticationToken("user", CREDENTIAL), new BadCredentialsException("bad"));
 
         listener.onAuthenticationFailure(failureEvent);
         listener.onAuthenticationFailure(failureEvent);
@@ -102,7 +106,7 @@ class LoginAttemptEventListenerTest {
         user.registerFailedLoginAttempt(10);
 
         AuthenticationSuccessEvent successEvent = new AuthenticationSuccessEvent(
-                new UsernamePasswordAuthenticationToken(user, "pass", user.getAuthorities()));
+                new UsernamePasswordAuthenticationToken(user, CREDENTIAL, user.getAuthorities()));
 
         listener.onAuthenticationSuccess(successEvent);
 
@@ -117,7 +121,7 @@ class LoginAttemptEventListenerTest {
         when(configurationDomainService.isMaxLoginRetriesEnabled()).thenReturn(false);
 
         AuthenticationFailureBadCredentialsEvent failureEvent = new AuthenticationFailureBadCredentialsEvent(
-                new UsernamePasswordAuthenticationToken("user", "bad"), new BadCredentialsException("bad"));
+                new UsernamePasswordAuthenticationToken("user", CREDENTIAL), new BadCredentialsException("bad"));
 
         listener.onAuthenticationFailure(failureEvent);
 
@@ -135,7 +139,7 @@ class LoginAttemptEventListenerTest {
         when(appUserRepository.findAppUserByName("user")).thenReturn(user);
 
         AuthenticationFailureBadCredentialsEvent failureEvent = new AuthenticationFailureBadCredentialsEvent(
-                new UsernamePasswordAuthenticationToken("user", "bad"), new BadCredentialsException("bad"));
+                new UsernamePasswordAuthenticationToken("user", CREDENTIAL), new BadCredentialsException("bad"));
 
         listener.onAuthenticationFailure(failureEvent);
 
@@ -154,7 +158,7 @@ class LoginAttemptEventListenerTest {
         when(appUserRepository.findAppUserByName("system")).thenReturn(user);
 
         AuthenticationFailureBadCredentialsEvent failureEvent = new AuthenticationFailureBadCredentialsEvent(
-                new UsernamePasswordAuthenticationToken("system", "bad"), new BadCredentialsException("bad"));
+                new UsernamePasswordAuthenticationToken("system", CREDENTIAL), new BadCredentialsException("bad"));
 
         listener.onAuthenticationFailure(failureEvent);
 
@@ -173,7 +177,7 @@ class LoginAttemptEventListenerTest {
         when(appUserRepository.findAppUserByName("api-user")).thenReturn(user);
 
         AuthenticationFailureBadCredentialsEvent failureEvent = new AuthenticationFailureBadCredentialsEvent(
-                new UsernamePasswordAuthenticationToken("api-user", "bad"), new BadCredentialsException("bad"));
+                new UsernamePasswordAuthenticationToken("api-user", CREDENTIAL), new BadCredentialsException("bad"));
 
         listener.onAuthenticationFailure(failureEvent);
 
@@ -188,7 +192,7 @@ class LoginAttemptEventListenerTest {
 
     private AppUser buildUser(String username, boolean cannotChangePassword) {
         Office office = mock(Office.class);
-        User springUser = new User(username, "pass", true, true, true, true, List.of(new SimpleGrantedAuthority("ALL_FUNCTIONS")));
+        User springUser = new User(username, CREDENTIAL, true, true, true, true, List.of(new SimpleGrantedAuthority("ALL_FUNCTIONS")));
         return new AppUser(office, springUser, new HashSet<>(), "user@example.com", "First", "Last", null, false, cannotChangePassword);
     }
 }

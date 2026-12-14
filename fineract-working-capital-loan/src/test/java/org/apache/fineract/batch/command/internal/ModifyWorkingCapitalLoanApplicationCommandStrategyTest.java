@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -41,6 +41,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class ModifyWorkingCapitalLoanApplicationCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link ModifyWorkingCapitalLoanApplicationCommandStrategy#execute} happy path scenario without command.
      */
@@ -49,7 +51,7 @@ public class ModifyWorkingCapitalLoanApplicationCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, null);
         final CommandProcessingResult processingResult = CommandProcessingResult.resourceResult(loanId, null);
         final String serializedResponse = "{\"resourceId\":" + loanId + "}";
@@ -79,7 +81,7 @@ public class ModifyWorkingCapitalLoanApplicationCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final String command = "markAsFraud";
         final BatchRequest request = getBatchRequest(loanId, command);
         final CommandProcessingResult processingResult = CommandProcessingResult.resourceResult(loanId, null);
@@ -114,10 +116,10 @@ public class ModifyWorkingCapitalLoanApplicationCommandStrategyTest {
         if (command != null) {
             relativeUrl = relativeUrl + "?command=" + command;
         }
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.PUT);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"principal\":2000,\"locale\":\"en\"}");
         return br;
     }

@@ -20,9 +20,7 @@ package org.apache.fineract.infrastructure.hooks.processor;
 
 import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
-import org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Service;
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,7 +30,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 @Service
 public final class ProcessorHelper {
 
-    private static final Logger LOG = LoggerFactory.getLogger(ProcessorHelper.class);
+    private static final SafeLogger LOG = SafeLogger.getLogger(ProcessorHelper.class);
 
     /**
      * Creates the HTTP client for a hook call. Certificates and host names are always verified against the JVM trust
@@ -48,12 +46,12 @@ public final class ProcessorHelper {
 
             @Override
             public void onResponse(@SuppressWarnings("unused") Call call, retrofit2.Response response) {
-                LOG.debug("URL: {} - Status: {}", LogParameterEscapeUtil.escapeLogParameter(url), response.code());
+                LOG.debug("URL: {} - Status: {}", url, response.code());
             }
 
             @Override
             public void onFailure(@SuppressWarnings("unused") Call call, Throwable t) {
-                LOG.error("URL: {} - Retrofit failure occurred", LogParameterEscapeUtil.escapeLogParameter(url), t);
+                LOG.error("URL: {} - Retrofit failure occurred", url, t);
             }
         };
     }
@@ -85,12 +83,12 @@ public final class ProcessorHelper {
 
             @Override
             public void onResponse(@SuppressWarnings("unused") Call call, retrofit2.Response response) {
-                LOG.debug("URL: {} - Status: {}", LogParameterEscapeUtil.escapeLogParameter(url), response.code());
+                LOG.debug("URL: {} - Status: {}", url, response.code());
             }
 
             @Override
             public void onFailure(@SuppressWarnings("unused") Call call, Throwable t) {
-                LOG.error("URL: {} - Retrofit failure occurred", LogParameterEscapeUtil.escapeLogParameter(url), t);
+                LOG.error("URL: {} - Retrofit failure occurred", url, t);
             }
         };
     }

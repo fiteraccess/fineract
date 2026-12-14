@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.configuration.api;
 
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.PUT;
@@ -28,7 +27,6 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationProperty;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationRepositoryWrapper;
 import org.apache.fineract.infrastructure.configuration.service.MoneyHelperInitializationService;
@@ -36,8 +34,8 @@ import org.apache.fineract.infrastructure.core.annotation.AlternativeOperationId
 import org.apache.fineract.infrastructure.core.boot.FineractProfiles;
 import org.apache.fineract.infrastructure.core.config.cache.CacheConfig;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
-import org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.context.annotation.Profile;
@@ -47,14 +45,14 @@ import org.springframework.stereotype.Component;
 @Component
 @Path("/v1/internal/configurations")
 @RequiredArgsConstructor
-@Slf4j
 public class InternalConfigurationsApiResource implements InitializingBean {
+
+    private static final SafeLogger log = SafeLogger.getLogger(InternalConfigurationsApiResource.class);
 
     private final GlobalConfigurationRepositoryWrapper repository;
     private final MoneyHelperInitializationService moneyHelperInitializationService;
 
     @Override
-    @SuppressFBWarnings("SLF4J_SIGN_ONLY_FORMAT")
     public void afterPropertiesSet() throws Exception {
         log.warn("------------------------------------------------------------");
         log.warn("                                                            ");
@@ -72,12 +70,11 @@ public class InternalConfigurationsApiResource implements InitializingBean {
     @Produces({ MediaType.APPLICATION_JSON })
     @Operation(summary = "Update internal global configuration", operationId = "updateInternalGlobalConfiguration")
     @AlternativeOperationId("updateGlobalConfiguration")
-    @SuppressFBWarnings("SLF4J_SIGN_ONLY_FORMAT")
     @CacheEvict(value = CacheConfig.CONFIG_BY_NAME_CACHE_NAME, allEntries = true)
     public Response updateGlobalConfiguration(@PathParam("configName") String configName, @PathParam("configValue") Long configValue) {
         log.warn("------------------------------------------------------------");
         log.warn("                                                            ");
-        log.warn("Update trap-door config: {}", LogParameterEscapeUtil.escapeLogParameter(configName));
+        log.warn("Update trap-door config: {}", configName);
         log.warn("                                                            ");
         log.warn("------------------------------------------------------------");
 

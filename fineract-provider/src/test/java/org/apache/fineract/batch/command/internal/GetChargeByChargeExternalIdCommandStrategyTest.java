@@ -26,9 +26,9 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.api.MutableUriInfo;
@@ -46,6 +46,8 @@ import org.mockito.MockitoAnnotations;
  * The {@link GetChargeByChargeExternalIdCommandStrategy} test class.
  */
 public class GetChargeByChargeExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Query parameter provider.
@@ -104,10 +106,10 @@ public class GetChargeByChargeExternalIdCommandStrategyTest {
             relativeUrl = relativeUrl + "?" + queryParameter;
         }
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.secure().nextNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.secure().nextNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
 
         return br;

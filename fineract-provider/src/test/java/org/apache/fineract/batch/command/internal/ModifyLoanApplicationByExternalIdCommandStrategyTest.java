@@ -25,9 +25,9 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.UUID;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
@@ -43,6 +43,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link ModifyLoanApplicationByExternalIdCommandStrategy}
  */
 public class ModifyLoanApplicationByExternalIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Test {@link ModifyLoanApplicationByExternalIdCommandStrategy#execute(BatchRequest, UriInfo)} happy path scenario.
@@ -96,10 +98,10 @@ public class ModifyLoanApplicationByExternalIdCommandStrategyTest {
             relativeUrl = relativeUrl + "?command=" + queryParameter;
         }
 
-        batchRequest.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        batchRequest.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         batchRequest.setRelativeUrl(relativeUrl);
         batchRequest.setMethod(HttpMethod.PUT);
-        batchRequest.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        batchRequest.setReference(RANDOM.nextLong(10_000L, 100_000L));
         batchRequest.setBody("{\"fraud\": \"true\"}");
         return batchRequest;
     }

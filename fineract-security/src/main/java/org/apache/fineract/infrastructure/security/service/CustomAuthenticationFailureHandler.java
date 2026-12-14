@@ -23,7 +23,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
-import lombok.extern.slf4j.Slf4j;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
@@ -32,8 +35,15 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.util.UrlUtils;
 import org.springframework.util.Assert;
 
-@Slf4j
 public class CustomAuthenticationFailureHandler implements AuthenticationFailureHandler {
+
+    private static final SafeLogger log = SafeLogger.getLogger(CustomAuthenticationFailureHandler.class);
+
+    /**
+     * Characters an OAuth token may hold (RFC 6750 b64token plus the URL-safe base64 alphabet); anything else is
+     * dropped so that no request text reaches the redirect header (CWE-113).
+     */
+    private static final Pattern OAUTH_TOKEN_PATTERN = Pattern.compile("^[A-Za-z0-9._~+/=-]{1,4096}$");
 
     private String defaultFailureUrl;
     private boolean forwardToDestination = false;
@@ -53,9 +63,10 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
             final AuthenticationException exception) throws IOException, ServletException {
 
         if (this.defaultFailureUrl == null) {
-            log.debug("No failure URL set, sending 401 Unauthorized error");
+            log.debug("No failure URL set, sending 401 Unauthorized error: {}", exception.getMessage());
 
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication Failed: " + exception.getMessage());
+            // Generic message only: the exception text stays in the server log (CWE-209).
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication Failed");
         } else {
             saveException(request, exception);
 
@@ -66,12 +77,23 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
             } else {
                 log.debug("Redirecting to {}", this.defaultFailureUrl);
 
-                final String oauthToken = request.getParameter("oauth_token");
+                final String oauthToken = validOauthToken(request.getParameter("oauth_token"));
                 request.setAttribute("oauth_token", oauthToken);
-                final String url = this.defaultFailureUrl + "?oauth_token=" + oauthToken;
+                final String url = oauthToken == null ? this.defaultFailureUrl
+                        : this.defaultFailureUrl + "?oauth_token=" + URLEncoder.encode(oauthToken, StandardCharsets.UTF_8);
                 this.redirectStrategy.sendRedirect(request, response, url);
             }
         }
+    }
+
+    /**
+     * Returns the token if it holds only token characters, otherwise {@code null}.
+     */
+    static String validOauthToken(final String oauthToken) {
+        if (oauthToken == null || !OAUTH_TOKEN_PATTERN.matcher(oauthToken).matches()) {
+            return null;
+        }
+        return oauthToken;
     }
 
     /**

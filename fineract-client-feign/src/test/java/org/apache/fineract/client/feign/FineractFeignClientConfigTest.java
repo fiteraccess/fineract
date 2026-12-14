@@ -21,15 +21,20 @@ package org.apache.fineract.client.feign;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import feign.RequestLine;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 class FineractFeignClientConfigTest {
 
+    // The builder only stores the credentials: generate throwaway ones instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
+
     @Test
     void testBuilderDefaults() {
         FineractFeignClientConfig.Builder builder = FineractFeignClientConfig.builder();
-        FineractFeignClientConfig config = builder.baseUrl("http://localhost:8080").credentials("admin", "password").build();
+        FineractFeignClientConfig config = builder.baseUrl("http://localhost:8080").credentials(username, secret).build();
 
         assertNotNull(config);
     }
@@ -37,12 +42,10 @@ class FineractFeignClientConfigTest {
     @Test
     void testBuilderConfiguration() {
         String baseUrl = "http://example.com:8080";
-        String username = "testuser";
-        String password = "testpass";
         int connectTimeoutSeconds = 10;
         int readTimeoutSeconds = 30;
 
-        FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials(username, password)
+        FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl(baseUrl).credentials(username, secret)
                 .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS).readTimeout(readTimeoutSeconds, TimeUnit.SECONDS)
                 .debugEnabled(true).build();
 
@@ -55,7 +58,7 @@ class FineractFeignClientConfigTest {
         TimeUnit ttlUnit = TimeUnit.MINUTES;
 
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:8080")
-                .credentials("admin", "password").connectionTimeToLive(ttl, ttlUnit).build();
+                .credentials(username, secret).connectionTimeToLive(ttl, ttlUnit).build();
 
         assertNotNull(config);
     }
@@ -63,7 +66,7 @@ class FineractFeignClientConfigTest {
     @Test
     void testEncoderDecoderConfiguration() {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:8080")
-                .credentials("admin", "password").build();
+                .credentials(username, secret).build();
 
         assertNotNull(config);
     }
@@ -71,7 +74,7 @@ class FineractFeignClientConfigTest {
     @Test
     void testErrorDecoderConfiguration() {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:8080")
-                .credentials("admin", "password").build();
+                .credentials(username, secret).build();
 
         assertNotNull(config);
     }
@@ -79,7 +82,7 @@ class FineractFeignClientConfigTest {
     @Test
     void testClientCreation() {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:8080")
-                .credentials("admin", "password").connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+                .credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         TestApi client = config.createClient(TestApi.class);
         assertNotNull(client);

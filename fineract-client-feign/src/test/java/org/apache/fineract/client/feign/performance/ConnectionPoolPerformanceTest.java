@@ -28,6 +28,7 @@ import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import feign.RequestLine;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -40,6 +41,10 @@ import org.junit.jupiter.api.Test;
 
 @Tag("performance")
 class ConnectionPoolPerformanceTest {
+
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
 
     private WireMockServer wireMockServer;
 
@@ -59,7 +64,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConnectionPoolTTL() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectionTimeToLive(2, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS)
+                .credentials(username, secret).connectionTimeToLive(2, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
@@ -79,7 +84,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConnectionPoolTTLWithMultipleRequests() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectionTimeToLive(1, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS)
+                .credentials(username, secret).connectionTimeToLive(1, TimeUnit.SECONDS).connectTimeout(5, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
@@ -97,7 +102,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConcurrentRequests() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+                .credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test")).willReturn(
                 aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("\"OK\"").withFixedDelay(100)));
@@ -129,7 +134,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConcurrentRequestsWithHighLoad() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+                .credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test")).willReturn(
                 aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("\"OK\"").withFixedDelay(50)));
@@ -165,7 +170,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConnectionRecycling() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectionTimeToLive(500, TimeUnit.MILLISECONDS).connectTimeout(5, TimeUnit.SECONDS)
+                .credentials(username, secret).connectionTimeToLive(500, TimeUnit.MILLISECONDS).connectTimeout(5, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
@@ -183,7 +188,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testDefaultConnectionTimeToLive() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").build();
+                .credentials(username, secret).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("\"OK\"")));
@@ -197,7 +202,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testSequentialRequests() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+                .credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("\"OK\"")));
@@ -219,7 +224,7 @@ class ConnectionPoolPerformanceTest {
     @Test
     void testConnectionPoolWithDifferentEndpoints() throws Exception {
         FineractFeignClientConfig config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port())
-                .credentials("test", "test").connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
+                .credentials(username, secret).connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         wireMockServer.stubFor(get(urlEqualTo("/test"))
                 .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("\"OK\"")));

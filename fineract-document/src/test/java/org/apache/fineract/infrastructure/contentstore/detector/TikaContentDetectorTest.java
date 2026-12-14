@@ -95,8 +95,8 @@ class TikaContentDetectorTest {
 
         assertEquals("image/png", ctx.getMimeType());
 
-        try (var out = Files.newOutputStream(java.nio.file.Path.of("build/test.png"))) {
-            ctx.getInputStream().transferTo(out);
+        try (var in = ctx.getInputStream(); var out = Files.newOutputStream(java.nio.file.Path.of("build/test.png"))) {
+            in.transferTo(out);
         }
 
         try (var expectedIs = TikaContentDetectorTest.class.getClassLoader().getResourceAsStream("test.png");
@@ -115,13 +115,14 @@ class TikaContentDetectorTest {
     }
 
     @Test
-    void illegalArguments() {
-        var exception = assertThrows(ContentDetectorException.class, () -> {
-            tikaContentDetector.detect(ContentDetectorContext.builder()
-                    .inputStream(TikaContentDetectorTest.class.getClassLoader().getResourceAsStream("test.png")).build());
-        });
+    void illegalArguments() throws IOException {
+        try (var is = TikaContentDetectorTest.class.getClassLoader().getResourceAsStream("test.png")) {
+            var exception = assertThrows(ContentDetectorException.class, () -> {
+                tikaContentDetector.detect(ContentDetectorContext.builder().inputStream(is).build());
+            });
 
-        assertNotNull(exception);
+            assertNotNull(exception);
+        }
     }
 
     private void write(ContentDetectorContext ctx) {

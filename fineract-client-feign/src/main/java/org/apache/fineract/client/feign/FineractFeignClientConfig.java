@@ -28,6 +28,7 @@ import feign.jackson.JacksonDecoder;
 import feign.jackson.JacksonEncoder;
 import feign.slf4j.Slf4jLogger;
 import java.security.cert.X509Certificate;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
@@ -51,6 +52,9 @@ public final class FineractFeignClientConfig {
     public enum HttpClientType {
         APACHE, OKHTTP
     }
+
+    private static final String TLS_PROTOCOL = "TLSv1.3";
+    private static final String[] ALLOWED_TLS_PROTOCOLS = { "TLSv1.3", "TLSv1.2" };
 
     private final String baseUrl;
     private final String username;
@@ -133,7 +137,8 @@ public final class FineractFeignClientConfig {
 
             if (disableSslVerification) {
                 SSLContext sslContext = createTrustAllSslContext();
-                SSLConnectionSocketFactory sslSocketFactory = SSLConnectionSocketFactoryBuilder.create().setSslContext(sslContext).build();
+                SSLConnectionSocketFactory sslSocketFactory = SSLConnectionSocketFactoryBuilder.create().setSslContext(sslContext)
+                        .setTlsVersions(ALLOWED_TLS_PROTOCOLS).build();
                 connManagerBuilder.setSSLSocketFactory(sslSocketFactory);
             }
 
@@ -166,6 +171,9 @@ public final class FineractFeignClientConfig {
                 SSLContext sslContext = createTrustAllSslContext();
                 builder.sslSocketFactory(sslContext.getSocketFactory(), createTrustAllManager());
                 builder.hostnameVerifier((hostname, session) -> true);
+                builder.connectionSpecs(List.of(
+                        new okhttp3.ConnectionSpec.Builder(okhttp3.ConnectionSpec.MODERN_TLS).tlsVersions(ALLOWED_TLS_PROTOCOLS).build(),
+                        okhttp3.ConnectionSpec.CLEARTEXT));
             }
 
             return new feign.okhttp.OkHttpClient(builder.build());
@@ -193,7 +201,8 @@ public final class FineractFeignClientConfig {
     private SSLContext createTrustAllSslContext() throws Exception {
         TrustManager[] trustAllCerts = new TrustManager[] { createTrustAllManager() };
 
-        SSLContext sslContext = SSLContext.getInstance("TLS");
+        // Pin the TLS family explicitly so the handshake can never fall back to SSL or TLS < 1.2.
+        SSLContext sslContext = SSLContext.getInstance(TLS_PROTOCOL);
         sslContext.init(null, trustAllCerts, new java.security.SecureRandom());
         return sslContext;
     }

@@ -23,12 +23,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 
 public class LoanApplicationTestBuilder {
 
-    private static final Logger LOG = LoggerFactory.getLogger(LoanApplicationTestBuilder.class);
+    private static final SafeLogger LOG = SafeLogger.getLogger(LoanApplicationTestBuilder.class);
     private static final String DAYS = "0";
     private static final String WEEKS = "1";
     private static final String MONTHS = "2";

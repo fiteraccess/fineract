@@ -43,6 +43,19 @@ public final class LogParameterEscapeUtil {
         return StringEscapeUtils.escapeJava(logParameter.replaceAll("[\n\r\t]", "_"));
     }
 
+    /**
+     * Makes any untrusted value safe to log: its {@link String#valueOf(Object)} form goes through
+     * {@link #escapeLogParameter(String)}. Use it for ids, numbers, dates and objects taken from a request, the
+     * database or a remote response, so that every logged value passes the same CWE-117 cleanser.
+     *
+     * @param logParameter
+     *            the untrusted value, may be {@code null}
+     * @return the value safe to log, or {@code null}
+     */
+    public static String escapeLogParameter(Object logParameter) {
+        return logParameter == null ? null : escapeLogParameter(String.valueOf(logParameter));
+    }
+
     public static String escapeLogMDCParameter(String logParameter) {
         return logParameter.replaceAll("[\r\n]", "");
     }

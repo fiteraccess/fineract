@@ -40,6 +40,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.client.feign.FineractFeignClientConfig;
 import org.apache.fineract.client.feign.FineractMultipartEncoder.MultipartData;
@@ -53,6 +54,10 @@ import org.junit.jupiter.api.io.TempDir;
 @Tag("integration")
 class ImagesApiIntegrationTest {
 
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
+
     @TempDir
     File tempDir;
 
@@ -64,7 +69,7 @@ class ImagesApiIntegrationTest {
     void setUp() throws IOException {
         wireMockServer = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
         wireMockServer.start();
-        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials("test", "test")
+        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials(username, secret)
                 .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         testImageFile = tempDir.toPath().resolve("test-image.jpg").toFile();

@@ -20,6 +20,7 @@ package org.apache.fineract.client.test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
+import java.util.UUID;
 import org.apache.fineract.client.util.FineractClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,10 @@ public class FineractClientApiTests {
 
     @BeforeEach
     void setUp() {
-        client = FineractClient.builder().baseURL("http://test/").tenant("default").basicAuth("mifos", "password").build();
+        // No request is sent: throwaway credentials are generated rather than hard-coded.
+        String username = UUID.randomUUID().toString();
+        String secret = UUID.randomUUID().toString();
+        client = FineractClient.builder().baseURL("http://test/").tenant("default").basicAuth(username, secret).build();
     }
 
     @Test

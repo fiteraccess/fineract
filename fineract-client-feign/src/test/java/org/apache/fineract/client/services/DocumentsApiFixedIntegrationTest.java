@@ -32,6 +32,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.apache.fineract.client.feign.FineractFeignClientConfig;
 import org.apache.fineract.client.feign.services.DocumentsApiFixed;
@@ -45,6 +46,10 @@ import org.junit.jupiter.api.io.TempDir;
 @Tag("integration")
 class DocumentsApiFixedIntegrationTest {
 
+    // WireMock accepts any credentials: generate throwaway ones per test run instead of hard-coding them.
+    private final String username = UUID.randomUUID().toString();
+    private final String secret = UUID.randomUUID().toString();
+
     @TempDir
     File tempDir;
 
@@ -56,7 +61,7 @@ class DocumentsApiFixedIntegrationTest {
     void setUp() throws IOException {
         wireMockServer = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
         wireMockServer.start();
-        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials("test", "test")
+        config = FineractFeignClientConfig.builder().baseUrl("http://localhost:" + wireMockServer.port()).credentials(username, secret)
                 .connectTimeout(5, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS).build();
 
         testDocumentFile = tempDir.toPath().resolve("test-doc.pdf").toFile();

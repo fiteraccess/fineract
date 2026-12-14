@@ -37,10 +37,11 @@ public class FineractClientDemo {
 
     private static final Logger log = LoggerFactory.getLogger(FineractClientDemo.class);
 
-    void demoClient() {
+    // Credentials are supplied by the caller (e.g. from configuration); never hard-code them.
+    void demoClient(String username, String password) {
         // tag::documentation[]
         FineractClient fineract = FineractClient.builder().baseURL("https://demo.fineract.dev/fineract-provider/api/v1/").tenant("default")
-                .basicAuth("mifos", "password").build();
+                .basicAuth(username, password).build();
         List<StaffData> staff = Calls.ok(fineract.staff.retrieveAllStaff(1L, true, false, "ACTIVE"));
         String name = staff.get(0).getDisplayName();
         log.info("Display name: {}", name);

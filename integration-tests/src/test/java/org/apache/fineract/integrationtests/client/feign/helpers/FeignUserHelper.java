@@ -37,11 +37,13 @@ import org.apache.fineract.client.models.PutUsersUserIdRequest;
 import org.apache.fineract.client.models.PutUsersUserIdResponse;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 
 public final class FeignUserHelper {
 
-    private static final String SIMPLE_USER_PASSWORD = "QwE!5rTy#9uP0";
+    // Generated once per JVM, like the simple user itself; kept as char[] until an API needs a String.
+    private static final char[] SIMPLE_USER_PASSWORD = TestPasswordGenerator.generate();
     private static final String REPAYMENT_LOAN_PERMISSION = "REPAYMENT_LOAN";
     private static final String READ_LOAN_PERMISSION = "READ_LOAN";
 
@@ -59,7 +61,7 @@ public final class FeignUserHelper {
             String username = Utils.uniqueRandomStringGenerator("NonByPassUser", 4);
             createSimpleUser(username);
             simpleUserWithoutBypassPermissionClient = FineractFeignClientHelper.createNewFineractFeignClient(username,
-                    SIMPLE_USER_PASSWORD);
+                    String.valueOf(SIMPLE_USER_PASSWORD));
         }
         return simpleUserWithoutBypassPermissionClient;
     }
@@ -148,9 +150,9 @@ public final class FeignUserHelper {
 
         PostUsersResponse userResponse = ok(() -> adminClient.users()
                 .createUser(new PostUsersRequest().username(username).firstname(Utils.randomFirstNameGenerator())
-                        .lastname(Utils.randomLastNameGenerator()).email("whatever@mifos.org").password(SIMPLE_USER_PASSWORD)
-                        .repeatPassword(SIMPLE_USER_PASSWORD).sendPasswordToEmail(false).roles(List.of(roleId))
-                        .officeId(headOffice.getId())));
+                        .lastname(Utils.randomLastNameGenerator()).email("whatever@mifos.org")
+                        .password(String.valueOf(SIMPLE_USER_PASSWORD)).repeatPassword(String.valueOf(SIMPLE_USER_PASSWORD))
+                        .sendPasswordToEmail(false).roles(List.of(roleId)).officeId(headOffice.getId())));
         if (userResponse.getResourceId() == null) {
             throw new IllegalStateException("Failed to create non-bypass user " + username);
         }

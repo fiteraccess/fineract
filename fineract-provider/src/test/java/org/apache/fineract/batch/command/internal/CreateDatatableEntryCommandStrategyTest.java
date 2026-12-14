@@ -24,7 +24,7 @@ import static org.mockito.BDDMockito.given;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.dataqueries.api.DatatablesApiResource;
@@ -38,6 +38,16 @@ import org.mockito.MockitoAnnotations;
  */
 public class CreateDatatableEntryCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private static String randomString(int length, String chars) {
+        StringBuilder sb = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            sb.append(chars.charAt(RANDOM.nextInt(chars.length())));
+        }
+        return sb.toString();
+    }
+
     /**
      * Test {@link CreateDatatableEntryCommandStrategy#execute} happy path scenario.
      */
@@ -46,8 +56,8 @@ public class CreateDatatableEntryCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
-        final String datatableName = RandomStringUtils.randomAlphabetic(10);
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
+        final String datatableName = randomString(10, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
         final BatchRequest request = getBatchRequest(datatableName, loanId);
         final String responseBody = "{\"resourceId\":193}";
 
@@ -78,7 +88,7 @@ public class CreateDatatableEntryCommandStrategyTest {
         final BatchRequest br = new BatchRequest();
         String relativeUrl = String.format("datatables/%s/%s", datatableName, loanId);
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.POST);
         br.setBody("{\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\",\"enabled\":true,\"amount\":500.10}");

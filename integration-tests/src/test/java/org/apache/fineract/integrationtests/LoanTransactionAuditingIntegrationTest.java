@@ -35,6 +35,7 @@ import org.apache.fineract.integrationtests.client.feign.helpers.FeignUserHelper
 import org.apache.fineract.integrationtests.client.feign.modules.LoanRequestBuilders;
 import org.apache.fineract.integrationtests.client.feign.modules.LoanTestData;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.common.accounting.Account;
 import org.apache.fineract.integrationtests.common.loans.LoanProductTestBuilder;
@@ -48,7 +49,7 @@ import org.slf4j.LoggerFactory;
 public class LoanTransactionAuditingIntegrationTest extends FeignLoanTestBase {
 
     private static final Logger LOG = LoggerFactory.getLogger(LoanTransactionAuditingIntegrationTest.class);
-    private static final String NEW_USER_PASSWORD = "A1b2c3d4e5f$";
+    private static final String NEW_USER_PASSWORD = String.valueOf(TestPasswordGenerator.generate());
     private static Long clientId;
 
     @BeforeEach

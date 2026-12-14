@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -41,12 +41,14 @@ import org.mockito.MockitoAnnotations;
  */
 public class CreateWorkingCapitalLoanNearBreachActionCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     @Test
     public void testExecuteSuccessScenario() {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId);
         final CommandProcessingResult processingResult = CommandProcessingResult.resourceResult(1L, null);
         final String serializedResponse = "{\"resourceId\":1}";
@@ -71,10 +73,10 @@ public class CreateWorkingCapitalLoanNearBreachActionCommandStrategyTest {
     /** Creates a batch sub-request for {@code POST working-capital-loans/{loanId}/near-breach-actions}. */
     private BatchRequest getBatchRequest(final Long loanId) {
         final BatchRequest br = new BatchRequest();
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl("v1/working-capital-loans/" + loanId + "/near-breach-actions");
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"action\":\"reschedule\",\"rescheduledDate\":\"12 March 2026\",\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\"}");
         return br;
     }

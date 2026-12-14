@@ -19,12 +19,12 @@
 package org.apache.fineract.integrationtests;
 
 import java.math.BigDecimal;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.fineract.integrationtests.client.feign.FeignLoanTestBase;
@@ -54,7 +54,7 @@ public class LoanCOBPerformanceRestTest extends FeignLoanTestBase {
     private static final Logger LOG = LoggerFactory.getLogger(LoanCOBPerformanceRestTest.class);
 
     private static Long clientId;
-    private Random random = new Random();
+    private SecureRandom random = new SecureRandom();
 
     // Store metrics for all test runs
     private Map<String, Map<String, Object>> allTestMetrics = new LinkedHashMap<>();

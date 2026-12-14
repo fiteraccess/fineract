@@ -86,7 +86,7 @@ public class LoanCOBFilterHelperTest {
                             },
                             {
                                 "name": "Authorization",
-                                "value": "Basic bWlmb3M6cGFzc3dvcmQ="
+                                "value": "{{authorization}}"
                             }
                         ],
                         "body":"{

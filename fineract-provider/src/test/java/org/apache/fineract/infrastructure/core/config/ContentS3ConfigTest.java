@@ -26,6 +26,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,7 +68,7 @@ class ContentS3ConfigTest {
     void testContentS3Client_WithCredentialsAndNoEndpoint() {
 
         String accessKey = "test-access-key";
-        String secretKey = "test-secret-key";
+        String secretKey = UUID.randomUUID().toString();
         String region = "us-east-1";
 
         when(s3Properties.getAccessKey()).thenReturn(accessKey);
@@ -108,7 +109,7 @@ class ContentS3ConfigTest {
     void testContentS3Client_WithCredentialsAndEndpoint() {
 
         String accessKey = "test-access-key";
-        String secretKey = "test-secret-key";
+        String secretKey = UUID.randomUUID().toString();
         String region = "eu-west-1";
         String endpoint = "http://localhost:4566";
         boolean pathStyleAddressing = true;
@@ -154,7 +155,7 @@ class ContentS3ConfigTest {
     void testContentS3Client_WithEmptyEndpoint() {
 
         String accessKey = "test-access-key";
-        String secretKey = "test-secret-key";
+        String secretKey = UUID.randomUUID().toString();
         String region = "ca-central-1";
         String endpoint = "";
 

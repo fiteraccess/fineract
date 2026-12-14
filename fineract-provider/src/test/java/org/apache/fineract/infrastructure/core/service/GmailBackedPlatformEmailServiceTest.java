@@ -32,6 +32,7 @@ import jakarta.mail.internet.MimeMessage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.Properties;
+import java.util.UUID;
 import org.apache.fineract.infrastructure.configuration.data.SMTPCredentialsData;
 import org.apache.fineract.infrastructure.configuration.service.ExternalServicesPropertiesReadPlatformService;
 import org.apache.fineract.infrastructure.core.domain.EmailDetail;
@@ -52,8 +53,9 @@ class GmailBackedPlatformEmailServiceTest {
     @BeforeEach
     void setUp() {
         ExternalServicesPropertiesReadPlatformService externalServices = mock(ExternalServicesPropertiesReadPlatformService.class);
-        when(externalServices.getSMTPCredentials()).thenReturn(
-                new SMTPCredentialsData().setUsername("user").setPassword("secret").setHost("localhost").setPort("25").setFromEmail(FROM));
+        String smtpPassword = UUID.randomUUID().toString();
+        when(externalServices.getSMTPCredentials()).thenReturn(new SMTPCredentialsData().setUsername("user").setPassword(smtpPassword)
+                .setHost("localhost").setPort("25").setFromEmail(FROM));
         underTest = new GmailBackedPlatformEmailService(externalServices);
     }
 

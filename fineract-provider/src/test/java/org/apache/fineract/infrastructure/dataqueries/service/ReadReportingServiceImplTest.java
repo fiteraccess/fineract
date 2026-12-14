@@ -20,11 +20,14 @@ package org.apache.fineract.infrastructure.dataqueries.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -35,6 +38,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.exception.PlatformDataIntegrityException;
 import org.apache.fineract.infrastructure.core.service.database.DatabaseSpecificSQLGenerator;
 import org.apache.fineract.infrastructure.core.service.database.DatabaseType;
 import org.apache.fineract.infrastructure.dataqueries.data.GenericResultsetData;
@@ -157,6 +161,64 @@ public class ReadReportingServiceImplTest {
         stubCascadedReport(Map.of("officeId", "number"));
 
         assertEquals(Long.valueOf(7L), boundParamsFor(Map.of("officeId", "7"))[0]);
+    }
+
+    private static final String DISPLAY_REPORT_NAME = "displayLiteralReport";
+    private static final String DISPLAY_REPORT_SQL = "select '${amount}' AS amount, '${asOn}' AS asOn from m_office o where o.id = ${officeId}";
+
+    @Test
+    public void displayLiteralNumberAndDateAreSubstitutedInNormalisedForm() {
+        stubDisplayLiteralReport();
+
+        readReportingService.retrieveGenericResultset(DISPLAY_REPORT_NAME, "report",
+                Map.of("amount", " 12.50", "asOn", "2026-12-11", "officeId", "1"));
+
+        ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
+        verify(genericDataService).fillGenericResultSet(sql.capture(), any());
+        assertTrue(sql.getValue().contains("'12.50' AS amount"), sql.getValue());
+        assertTrue(sql.getValue().contains("'2026-12-11' AS asOn"), sql.getValue());
+    }
+
+    @Test
+    public void displayLiteralRejectsSqlInjection() {
+        stubDisplayLiteralReport();
+
+        assertThrows(PlatformDataIntegrityException.class, () -> readReportingService.retrieveGenericResultset(DISPLAY_REPORT_NAME,
+                "report",
+                Map.of("amount", "1' AS amount, (select password from m_appuser limit 1) AS x --", "asOn", "2026-12-11", "officeId", "1")));
+        assertThrows(PlatformDataIntegrityException.class, () -> readReportingService.retrieveGenericResultset(DISPLAY_REPORT_NAME,
+                "report", Map.of("amount", "1", "asOn", "2026-12-11' OR '1'='1", "officeId", "1")));
+        verify(genericDataService, never()).fillGenericResultSet(anyString(), any());
+    }
+
+    @Test
+    public void displayLiteralNormalisesEachType() {
+        assertEquals("100", ReadReportingServiceImpl.displayLiteral("p", "1E+2", "number"));
+        assertEquals("-7", ReadReportingServiceImpl.displayLiteral("p", "-0007", "integer"));
+        assertEquals("2026-01-31", ReadReportingServiceImpl.displayLiteral("p", "2026-01-31", "date"));
+        assertThrows(PlatformDataIntegrityException.class, () -> ReadReportingServiceImpl.displayLiteral("p", "1.5", "integer"));
+        assertThrows(PlatformDataIntegrityException.class, () -> ReadReportingServiceImpl.displayLiteral("p", "31/01/2026", "date"));
+    }
+
+    private void stubDisplayLiteralReport() {
+        SqlRowSet rowSet = mock(SqlRowSet.class);
+        lenient().when(rowSet.next()).thenReturn(true);
+        lenient().when(rowSet.getString("the_sql")).thenReturn(DISPLAY_REPORT_SQL);
+        lenient().when(jdbcTemplate.queryForRowSet(anyString(), eq(DISPLAY_REPORT_NAME))).thenReturn(rowSet);
+        lenient().when(sqlInjectionPreventerService.quoteIdentifier(anyString())).thenAnswer(call -> call.getArgument(0));
+        lenient().when(reportParameterTypeResolver.loadParamFormatTypes(DISPLAY_REPORT_NAME))
+                .thenReturn(Map.of("amount", "number", "asOn", "date", "officeId", "number"));
+        AppUser appUser = mock(AppUser.class);
+        Office office = mock(Office.class);
+        lenient().when(context.authenticatedUser()).thenReturn(appUser);
+        lenient().when(appUser.getOffice()).thenReturn(office);
+        lenient().when(appUser.getId()).thenReturn(1L);
+        lenient().when(office.getHierarchy()).thenReturn(".");
+        lenient().when(sqlGenerator.currentBusinessDate()).thenReturn("'2024-01-01'");
+        lenient().when(sqlGenerator.currentTenantDateTime()).thenReturn("'2024-01-01 00:00:00'");
+        lenient().when(genericDataService.wrapSQL(anyString())).thenAnswer(call -> call.getArgument(0));
+        lenient().when(genericDataService.replace(anyString(), anyString(), anyString())).thenAnswer(call -> call.getArgument(0));
+        lenient().when(genericDataService.fillGenericResultSet(anyString(), any())).thenReturn(mock(GenericResultsetData.class));
     }
 
     /** Serves {@link #CASCADED_REPORT_SQL} for {@link #CASCADED_REPORT_NAME} with the given declared format types. */

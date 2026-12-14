@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.infrastructure.springbatch;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.ActionContext;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.jspecify.annotations.NonNull;
 import org.springframework.batch.integration.partition.StepExecutionRequest;
@@ -33,8 +33,9 @@ import org.springframework.messaging.support.GenericMessage;
  * Channel interceptor for Spring Batch message handling that ensures ThreadLocal context is properly initialized before
  * message handling and cleaned up afterwards
  */
-@Slf4j
 public class InputChannelInterceptor implements ExecutorChannelInterceptor {
+
+    private static final SafeLogger log = SafeLogger.getLogger(InputChannelInterceptor.class);
 
     @Override
     public Message<StepExecutionRequest> beforeHandle(@NonNull final Message<?> message, @NonNull final MessageChannel channel,

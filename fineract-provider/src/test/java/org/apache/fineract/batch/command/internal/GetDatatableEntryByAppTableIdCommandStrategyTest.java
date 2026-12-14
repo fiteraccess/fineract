@@ -27,9 +27,9 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.List;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.api.MutableUriInfo;
@@ -47,6 +47,8 @@ import org.mockito.MockitoAnnotations;
  * Tests {GetDatatableEntryByAppTableIdCommandStrategy}.
  */
 public class GetDatatableEntryByAppTableIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     /**
      * Query parameter provider.
@@ -70,7 +72,7 @@ public class GetDatatableEntryByAppTableIdCommandStrategyTest {
     public void testExecuteSuccessScenario(final String queryParameter, final int numberOfQueryParams) {
         final TestContext testContext = new TestContext();
 
-        final Long loanId = RandomUtils.nextLong();
+        final Long loanId = RANDOM.nextLong(1L, Long.MAX_VALUE);
         final String datatableName = "dt_loan_xyz";
         final BatchRequest request = getBatchRequest(loanId, queryParameter, datatableName);
         final String responseBody = "{\\\"columnHeaders\\\":[{}],\\\"data\\\":\\\"{}\\\"}";
@@ -112,10 +114,10 @@ public class GetDatatableEntryByAppTableIdCommandStrategyTest {
             relativeUrl = relativeUrl + "?" + queryParameter;
         }
 
-        br.setRequestId(RandomUtils.nextLong());
+        br.setRequestId(RANDOM.nextLong(1L, Long.MAX_VALUE));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(RandomUtils.nextLong());
+        br.setReference(RANDOM.nextLong(1L, Long.MAX_VALUE));
         br.setBody("{}");
 
         return br;

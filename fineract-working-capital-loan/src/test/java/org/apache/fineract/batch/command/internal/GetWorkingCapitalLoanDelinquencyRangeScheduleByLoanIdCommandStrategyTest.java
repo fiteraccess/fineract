@@ -25,8 +25,8 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.List;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.serialization.DefaultToApiJsonSerializer;
@@ -42,6 +42,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class GetWorkingCapitalLoanDelinquencyRangeScheduleByLoanIdCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link GetWorkingCapitalLoanDelinquencyRangeScheduleByLoanIdCommandStrategy#execute} happy path scenario
      * without query params.
@@ -51,7 +53,7 @@ public class GetWorkingCapitalLoanDelinquencyRangeScheduleByLoanIdCommandStrateg
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, null);
         final WorkingCapitalLoanDelinquencyRangeScheduleData delinquencyRangeScheduleDatum = new WorkingCapitalLoanDelinquencyRangeScheduleData(
                 1L, loanId, 1, null, null, null, null, null, false, null, null);
@@ -85,7 +87,7 @@ public class GetWorkingCapitalLoanDelinquencyRangeScheduleByLoanIdCommandStrateg
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, "fields=id");
         final WorkingCapitalLoanDelinquencyRangeScheduleData delinquencyRangeScheduleDatum = new WorkingCapitalLoanDelinquencyRangeScheduleData(
                 1L, loanId, 1, null, null, null, null, null, false, null, null);
@@ -121,10 +123,10 @@ public class GetWorkingCapitalLoanDelinquencyRangeScheduleByLoanIdCommandStrateg
         if (queryParams != null) {
             relativeUrl = relativeUrl + "?" + queryParams;
         }
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
         return br;
     }

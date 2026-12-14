@@ -26,10 +26,10 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
+import java.security.SecureRandom;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.api.MutableUriInfo;
@@ -47,6 +47,8 @@ import org.mockito.MockitoAnnotations;
  * Test class for {@link GetLoanByIdCommandStrategy}.
  */
 public class GetLoanByIdCommandStrategyTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private static Stream<Arguments> provideQueryParameters() {
         return Stream.of(Arguments.of(null, null, null, 0), Arguments.of("all", null, null, 1),
@@ -66,7 +68,7 @@ public class GetLoanByIdCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final BatchRequest request = getBatchRequest(loanId, associations, exclude, fields);
         final String responseBody = "{\\\"id\\\":2,\\\"accountNo\\\":\\\"000000002\\\"}";
 
@@ -114,10 +116,10 @@ public class GetLoanByIdCommandStrategyTest {
             relativeUrl = relativeUrl + "?" + String.join("&", queryParams);
         }
 
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl(relativeUrl);
         br.setMethod(HttpMethod.GET);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{}");
 
         return br;

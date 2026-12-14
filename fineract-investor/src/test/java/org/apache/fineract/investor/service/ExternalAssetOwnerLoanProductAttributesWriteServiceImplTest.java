@@ -27,8 +27,8 @@ import static org.mockito.Mockito.when;
 
 import com.google.gson.JsonElement;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import java.security.SecureRandom;
 import java.util.Optional;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 import lombok.Setter;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -65,6 +65,8 @@ import org.springframework.cache.annotation.CacheEvict;
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
+
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     @Test
     public void testUpdateExternalAssetOwnerLoanProductAttributeHappyPath() {
@@ -660,7 +662,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         private ExternalAssetOwnerLoanProductAttributesWriteServiceImpl externalAssetOwnerLoanProductAttributesWriteService;
 
         private final FromJsonHelper fromJsonHelper = new FromJsonHelper();
-        private final Long loanProductId = ThreadLocalRandom.current().nextLong(10, 100);
+        private final Long loanProductId = RANDOM.nextLong(10, 100);
         @Setter
         private String attributeKey;
         @Setter

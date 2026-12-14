@@ -46,6 +46,7 @@ import org.apache.fineract.integrationtests.client.feign.helpers.WorkingCapitalL
 import org.apache.fineract.integrationtests.common.ClientHelper;
 import org.apache.fineract.integrationtests.common.FineractFeignClientHelper;
 import org.apache.fineract.integrationtests.common.OfficeHelper;
+import org.apache.fineract.integrationtests.common.TestPasswordGenerator;
 import org.apache.fineract.integrationtests.common.Utils;
 import org.apache.fineract.integrationtests.common.workingcapitalloan.WorkingCapitalLoanApplicationTestBuilder;
 import org.apache.fineract.integrationtests.common.workingcapitalloan.WorkingCapitalLoanHelper;
@@ -252,7 +253,7 @@ public class WorkingCapitalLoanOriginatorsTest {
         FeignRoleHelper.addPermissionsToRole(roleId, Map.of("READ_WORKINGCAPITALLOAN", true));
 
         final String username = Utils.uniqueRandomStringGenerator("WCLOriginatorUser", 4);
-        final String password = "Str0ngP@sw0rd!";
+        final String password = String.valueOf(TestPasswordGenerator.generate());
         final GetOfficesResponse headOffice = OfficeHelper.getHeadOffice();
         final PostUsersRequest createUserRequest = new PostUsersRequest().username(username).firstname(Utils.randomFirstNameGenerator())
                 .lastname(Utils.randomLastNameGenerator()).email("wcloriginator@test.org").password(password).repeatPassword(password)

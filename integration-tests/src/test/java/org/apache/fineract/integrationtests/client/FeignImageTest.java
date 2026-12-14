@@ -32,6 +32,7 @@ import java.util.HashMap;
 import org.apache.fineract.client.feign.FineractFeignClient;
 import org.apache.fineract.client.models.StaffCreateRequest;
 import org.apache.fineract.client.models.StaffCreateResponse;
+import org.apache.fineract.integrationtests.ConfigProperties;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -46,8 +47,8 @@ public class FeignImageTest extends FeignIntegrationTest {
 
     @Override
     protected FineractFeignClient fineractClient() {
-        return org.apache.fineract.integrationtests.common.FineractFeignClientHelper.createNewFineractFeignClient("mifos", "password",
-                true);
+        return org.apache.fineract.integrationtests.common.FineractFeignClientHelper
+                .createNewFineractFeignClient(ConfigProperties.Backend.USERNAME, ConfigProperties.Backend.PASSWORD, true);
     }
 
     @Test

@@ -103,7 +103,7 @@ public final class FeignRawHttpHelper {
 
     private static void disableSslVerification(HttpsURLConnection conn) {
         try {
-            SSLContext sc = SSLContext.getInstance("TLS");
+            SSLContext sc = SSLContext.getInstance("TLSv1.3");
             sc.init(null, new TrustManager[] { new X509TrustManager() {
 
                 @Override

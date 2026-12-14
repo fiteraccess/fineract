@@ -25,7 +25,7 @@ import static org.mockito.Mockito.verify;
 
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.UriInfo;
-import org.apache.commons.lang3.RandomStringUtils;
+import java.security.SecureRandom;
 import org.apache.fineract.batch.domain.BatchRequest;
 import org.apache.fineract.batch.domain.BatchResponse;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
@@ -41,6 +41,8 @@ import org.mockito.MockitoAnnotations;
  */
 public class StateTransitionWorkingCapitalLoanCommandStrategyTest {
 
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     /**
      * Test {@link StateTransitionWorkingCapitalLoanCommandStrategy#execute} happy path scenario.
      */
@@ -49,7 +51,7 @@ public class StateTransitionWorkingCapitalLoanCommandStrategyTest {
         // given
         final TestContext testContext = new TestContext();
 
-        final Long loanId = Long.valueOf(RandomStringUtils.randomNumeric(4));
+        final Long loanId = RANDOM.nextLong(1_000L, 10_000L);
         final String command = "approve";
         final BatchRequest request = getBatchRequest(loanId, command);
         final CommandProcessingResult processingResult = CommandProcessingResult.resourceResult(loanId, null);
@@ -83,10 +85,10 @@ public class StateTransitionWorkingCapitalLoanCommandStrategyTest {
      */
     private BatchRequest getBatchRequest(final Long loanId, final String command) {
         final BatchRequest br = new BatchRequest();
-        br.setRequestId(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setRequestId(RANDOM.nextLong(10_000L, 100_000L));
         br.setRelativeUrl("v1/working-capital-loans/" + loanId + "?command=" + command);
         br.setMethod(HttpMethod.POST);
-        br.setReference(Long.valueOf(RandomStringUtils.randomNumeric(5)));
+        br.setReference(RANDOM.nextLong(10_000L, 100_000L));
         br.setBody("{\"approvedOnDate\":\"01 January 2026\",\"locale\":\"en\",\"dateFormat\":\"dd MMMM yyyy\"}");
         return br;
     }

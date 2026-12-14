@@ -58,6 +58,7 @@ import org.apache.fineract.test.data.paymenttype.PaymentTypeResolver;
 import org.apache.fineract.test.factory.LoanRequestFactory;
 import org.apache.fineract.test.helper.ErrorMessageHelper;
 import org.apache.fineract.test.helper.ErrorResponse;
+import org.apache.fineract.test.helper.TestUserPasswords;
 import org.apache.fineract.test.messaging.EventAssertion;
 import org.apache.fineract.test.messaging.event.EventCheckHelper;
 import org.apache.fineract.test.messaging.event.loan.transaction.LoanAdjustTransactionBusinessEvent;
@@ -77,8 +78,6 @@ public class LoanRepaymentStepDef extends AbstractStepDef {
     public static final String DEFAULT_RECEIPT_NB = "1234567890";
     public static final String DEFAULT_BANK_NB = "1234567890";
     public static final String DEFAULT_REPAYMENT_TYPE = "AUTOPAY";
-    private static final String PWD_USER_WITH_ROLE = "1234567890Aa!";
-
     private final FineractFeignClient fineractClient;
     private final EventAssertion eventAssertion;
     private final PaymentTypeResolver paymentTypeResolver;
@@ -147,7 +146,8 @@ public class LoanRepaymentStepDef extends AbstractStepDef {
         Long createdUserId = createUserResponse.getResourceId();
         GetUsersUserIdResponse user = ok(() -> fineractClient.users().retrieveOneUser(createdUserId));
 
-        FineractFeignClient userClient = fineractClientConfiguration.fineractFeignClientForUser(user.getUsername(), PWD_USER_WITH_ROLE);
+        FineractFeignClient userClient = fineractClientConfiguration.fineractFeignClientForUser(user.getUsername(),
+                TestUserPasswords.userWithRole());
 
         PostLoansLoanIdTransactionsResponse repaymentResponse = ok(() -> userClient.loanTransactions().handleCommandsLoanTransaction(loanId,
                 repaymentRequest, Map.<String, Object>of("command", "repayment")));
@@ -176,7 +176,8 @@ public class LoanRepaymentStepDef extends AbstractStepDef {
         Long createdUserId = createUserResponse.getResourceId();
         GetUsersUserIdResponse user = ok(() -> fineractClient.users().retrieveOneUser(createdUserId));
 
-        FineractFeignClient userClient = fineractClientConfiguration.fineractFeignClientForUser(user.getUsername(), PWD_USER_WITH_ROLE);
+        FineractFeignClient userClient = fineractClientConfiguration.fineractFeignClientForUser(user.getUsername(),
+                TestUserPasswords.userWithRole());
 
         PostLoansLoanIdTransactionsResponse repaymentResponse = ok(
                 () -> userClient.loanTransactions().handleCommandsLoanTransactionByLoanExternalId(resourceExternalId, repaymentRequest,
