@@ -357,13 +357,14 @@ public class WorkingCapitalLoanChargeWritePlatformServiceImpl implements Working
 
         final WorkingCapitalLoan loan = workingCapitalLoanRepository.findById(loanId)
                 .orElseThrow(() -> new WorkingCapitalLoanNotFoundException(loanId));
-        final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findById(wcLoanChargeId)
-                .orElseThrow(() -> new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId));
-
-        if (wcCharge.getLoan() == null || !loanId.equals(wcCharge.getLoan().getId())) {
-            throw new WorkingCapitalLoanChargeAdjustmentException("wc.loan.charge.adjustment.charge.not.belongs.to.loan",
+        // Load the charge through its loan; the existence check only picks which of the existing errors to report.
+        final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findByIdAndLoanId(wcLoanChargeId, loanId).orElseThrow(() -> {
+            if (!loanChargeRepository.existsById(wcLoanChargeId)) {
+                return new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId);
+            }
+            return new WorkingCapitalLoanChargeAdjustmentException("wc.loan.charge.adjustment.charge.not.belongs.to.loan",
                     "Working capital loan charge " + wcLoanChargeId + " does not belong to loan " + loanId);
-        }
+        });
 
         final BigDecimal amount = command.bigDecimalValueOfParameterNamed(WorkingCapitalLoanChargeConstants.amountParamName);
         final LocalDate transactionDate = ThreadLocalContextUtil.getBusinessDate();
@@ -438,13 +439,14 @@ public class WorkingCapitalLoanChargeWritePlatformServiceImpl implements Working
 
         final WorkingCapitalLoan loan = workingCapitalLoanRepository.findById(loanId)
                 .orElseThrow(() -> new WorkingCapitalLoanNotFoundException(loanId));
-        final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findById(wcLoanChargeId)
-                .orElseThrow(() -> new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId));
-
-        if (wcCharge.getLoan() == null || !loanId.equals(wcCharge.getLoan().getId())) {
-            throw new WorkingCapitalLoanChargeWaiverException("wc.loan.charge.waiver.charge.not.belongs.to.loan",
+        // Load the charge through its loan; the existence check only picks which of the existing errors to report.
+        final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findByIdAndLoanId(wcLoanChargeId, loanId).orElseThrow(() -> {
+            if (!loanChargeRepository.existsById(wcLoanChargeId)) {
+                return new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId);
+            }
+            return new WorkingCapitalLoanChargeWaiverException("wc.loan.charge.waiver.charge.not.belongs.to.loan",
                     "Working capital loan charge " + wcLoanChargeId + " does not belong to loan " + loanId);
-        }
+        });
 
         chargeWaiverEntranceValidation(loan, wcCharge);
 

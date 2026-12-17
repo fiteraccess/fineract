@@ -1272,13 +1272,10 @@ public class LoanChargeWritePlatformServiceImpl implements LoanChargeWritePlatfo
     }
 
     private LoanCharge retrieveLoanChargeBy(final Long loanId, final Long loanChargeId) {
-        final LoanCharge loanCharge = this.loanChargeRepository.findById(loanChargeId)
-                .orElseThrow(() -> new LoanChargeNotFoundException(loanChargeId));
-
-        if (loanCharge.hasNotLoanIdentifiedBy(loanId)) {
-            throw new LoanChargeNotFoundException(loanChargeId, loanId);
-        }
-        return loanCharge;
+        // Load the charge through its loan; the existence check only picks which of the existing errors to report.
+        return this.loanChargeRepository.findByIdAndLoan_Id(loanChargeId, loanId).orElseThrow(
+                () -> this.loanChargeRepository.existsById(loanChargeId) ? new LoanChargeNotFoundException(loanChargeId, loanId)
+                        : new LoanChargeNotFoundException(loanChargeId));
     }
 
     private boolean isRefundElementOfChargeRefund(LoanChargePaidBy loanChargePaidBy) {

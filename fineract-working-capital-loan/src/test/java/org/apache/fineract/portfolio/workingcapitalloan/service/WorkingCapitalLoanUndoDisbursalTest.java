@@ -205,7 +205,7 @@ public class WorkingCapitalLoanUndoDisbursalTest {
 
         writePlatformService.undoDisbursal(LOAN_ID, command);
 
-        final InOrder order = inOrder(delinquencyRangeScheduleService, breachScheduleService, rateChangeRepository, chargeRepository,
+        final InOrder order = inOrder(delinquencyRangeScheduleService, breachScheduleService, rateChangeRepository, chargeRepository, loan,
                 balanceRepository, amortizationScheduleWriteService);
         order.verify(delinquencyRangeScheduleService).deleteScheduleAndActions(LOAN_ID);
         order.verify(breachScheduleService).deleteScheduleAndActions(LOAN_ID);
@@ -215,8 +215,9 @@ public class WorkingCapitalLoanUndoDisbursalTest {
         verify(rateChangeRepository, never()).delete(any());
         verify(rateChangeRepository, never()).deleteAll(any());
         order.verify(chargeRepository).saveAll(List.of(fee, penalty));
-        order.verify(balanceRepository).delete(staleBalance);
+        order.verify(loan).setBalance(null);
         order.verify(balanceRepository).flush();
+        order.verify(loan).setBalance(any(WorkingCapitalLoanBalance.class));
         order.verify(balanceRepository).saveAndFlush(any(WorkingCapitalLoanBalance.class));
         order.verify(amortizationScheduleWriteService).regenerateAmortizationScheduleOnUndoDisbursal(loan);
         assertThat(fee.isActive()).isFalse();

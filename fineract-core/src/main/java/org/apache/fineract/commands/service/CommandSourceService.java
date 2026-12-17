@@ -76,15 +76,6 @@ public class CommandSourceService {
         }
     }
 
-    @Transactional
-    public void saveResult(Long commandSourceId, Integer response, String body) {
-        commandSourceRepository.findById(commandSourceId).ifPresent(commandSource -> {
-            commandSource.setResultStatusCode(response);
-            commandSource.setResult(body);
-            saveResult(commandSource);
-        });
-    }
-
     @NonNull
     public CommandSource saveResult(@NonNull CommandSource commandSource) {
         return commandSourceRepository.saveAndFlush(commandSource);

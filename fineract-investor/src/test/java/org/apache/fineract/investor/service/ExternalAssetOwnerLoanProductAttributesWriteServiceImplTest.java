@@ -83,15 +83,16 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId)).thenReturn(Optional.of(attributeInDB));
 
         testContext.externalAssetOwnerLoanProductAttributesWriteService.updateExternalAssetOwnerLoanProductAttribute(command,
                 testContext.attributeKey, testContext.attributeValue);
 
         // then
         verify(testContext.loanProductRepository).existsById(testContext.loanProductId);
-        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findById(command.entityId());
+        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId);
         verify(testContext.externalAssetOwnerLoanProductAttributesRepository).saveAndFlush(loanProductAttributeArgumentCaptor.capture());
     }
 
@@ -115,15 +116,16 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId)).thenReturn(Optional.of(attributeInDB));
 
         testContext.externalAssetOwnerLoanProductAttributesWriteService.updateExternalAssetOwnerLoanProductAttribute(command,
                 testContext.attributeKey, testContext.attributeValue);
 
         // then
         verify(testContext.loanProductRepository).existsById(testContext.loanProductId);
-        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findById(command.entityId());
+        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId);
         verify(testContext.externalAssetOwnerLoanProductAttributesRepository, times(0))
                 .saveAndFlush(loanProductAttributeArgumentCaptor.capture());
     }
@@ -172,7 +174,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, 1L);
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(1L)).thenReturn(Optional.empty());
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.existsById(1L)).thenReturn(false);
 
         ExternalAssetOwnerLoanProductAttributeNotFoundException thrownException = assertThrows(
                 ExternalAssetOwnerLoanProductAttributeNotFoundException.class,
@@ -181,7 +183,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
 
         // then
         verify(testContext.loanProductRepository).existsById(testContext.loanProductId);
-        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findById(1L);
+        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).existsById(1L);
         verify(testContext.externalAssetOwnerLoanProductAttributesRepository, times(0))
                 .saveAndFlush(loanProductAttributeArgumentCaptor.capture());
         Assertions.assertEquals("Loan product attribute with id " + 1L + " was not found", thrownException.getMessage());
@@ -202,8 +204,8 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId)).thenReturn(Optional.of(attributeInDB));
 
         ExternalAssetOwnerLoanProductAttributesException thrownException = assertThrows(
                 ExternalAssetOwnerLoanProductAttributesException.class,
@@ -212,7 +214,8 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
 
         // then
         verify(testContext.loanProductRepository).existsById(testContext.loanProductId);
-        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findById(command.entityId());
+        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId);
         verify(testContext.externalAssetOwnerLoanProductAttributesRepository, times(0))
                 .saveAndFlush(loanProductAttributeArgumentCaptor.capture());
         Assertions.assertEquals("The attribute key of requested update attribute does not match the attribute key from database.",
@@ -234,8 +237,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.existsById(command.entityId())).thenReturn(true);
 
         final ExternalAssetOwnerLoanProductAttributesException thrownException = assertThrows(
                 ExternalAssetOwnerLoanProductAttributesException.class,
@@ -244,7 +246,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
 
         // then
         verify(testContext.loanProductRepository).existsById(testContext.loanProductId);
-        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).findById(command.entityId());
+        verify(testContext.externalAssetOwnerLoanProductAttributesRepository).existsById(command.entityId());
         verify(testContext.externalAssetOwnerLoanProductAttributesRepository, times(0))
                 .saveAndFlush(loanProductAttributeArgumentCaptor.capture());
         Assertions.assertEquals("The requested attribute does not belong to the loanProductId: " + testContext.loanProductId + ".",
@@ -443,8 +445,8 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(testContext.jsonCommandString, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId)).thenReturn(Optional.of(attributeInDB));
 
         // when
         testContext.externalAssetOwnerLoanProductAttributesWriteService.updateExternalAssetOwnerLoanProductAttribute(command,
@@ -533,8 +535,8 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
         // given
         final JsonCommand command = createJsonCommand(null, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findByIdAndLoanProductId(command.entityId(),
+                testContext.loanProductId)).thenReturn(Optional.of(attributeInDB));
 
         // when
         CommandProcessingResult result = testContext.externalAssetOwnerLoanProductAttributesWriteService
@@ -552,7 +554,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
 
         final JsonCommand command = createJsonCommand(null, testContext.loanProductId, 1L);
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId())).thenReturn(Optional.empty());
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.existsById(command.entityId())).thenReturn(false);
 
         assertThrows(ExternalAssetOwnerLoanProductAttributeNotFoundException.class,
                 () -> testContext.externalAssetOwnerLoanProductAttributesWriteService
@@ -588,8 +590,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImplTest {
 
         final JsonCommand command = createJsonCommand(null, testContext.loanProductId, attributeInDB.getId());
         when(testContext.loanProductRepository.existsById(testContext.loanProductId)).thenReturn(true);
-        when(testContext.externalAssetOwnerLoanProductAttributesRepository.findById(command.entityId()))
-                .thenReturn(Optional.of(attributeInDB));
+        when(testContext.externalAssetOwnerLoanProductAttributesRepository.existsById(command.entityId())).thenReturn(true);
 
         ExternalAssetOwnerLoanProductAttributesException thrownException = assertThrows(
                 ExternalAssetOwnerLoanProductAttributesException.class,

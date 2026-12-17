@@ -98,11 +98,9 @@ public class InterestRateChartSlabsWriteServiceImpl implements InterestRateChart
         final InterestRateChart chart = interestRateChartRepository.findOneWithNotFoundDetection(request.getChartId());
         final InterestRateChartSlab chartSlab = chart.findChartSlab(request.getChartSlabId());
 
-        if (chartSlab == null) {
+        if (chartSlab == null || !chart.removeChartSlab(chartSlab)) {
             throw new InterestRateChartSlabNotFoundException(request.getChartSlabId(), request.getChartId());
         }
-
-        chartSlabRepository.delete(chartSlab);
 
         return InterestRateChartSlabsDeleteResponse.builder().resourceId(request.getChartSlabId()).build();
     }

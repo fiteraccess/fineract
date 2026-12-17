@@ -91,8 +91,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImpl implements 
         validateLoanProductAttributeRequest(command.json(), attributeKey, attributeValue);
         String normalizedAttributeValue = validateAndNormalizeExternalAssetOwnerLoanProductAttribute(attributeKey, attributeValue);
         validateLoanProductExists(loanProductId);
-        ExternalAssetOwnerLoanProductAttributes attributeToUpdate = getLoanProductAttribute(attributeId);
-        validateLoanProductAttributeBelongsToLoanProduct(loanProductId, attributeToUpdate);
+        ExternalAssetOwnerLoanProductAttributes attributeToUpdate = getLoanProductAttribute(loanProductId, attributeId);
         validateLoanProductAttributeKeysMatch(attributeKey, attributeToUpdate.getAttributeKey());
         if (!attributeToUpdate.getAttributeValue().equals(normalizedAttributeValue)) {
             attributeToUpdate.setAttributeValue(normalizedAttributeValue);
@@ -107,8 +106,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImpl implements 
         Long loanProductId = command.getProductId();
         Long attributeId = command.entityId();
         validateLoanProductExists(loanProductId);
-        ExternalAssetOwnerLoanProductAttributes attributeToDelete = getLoanProductAttribute(attributeId);
-        validateLoanProductAttributeBelongsToLoanProduct(loanProductId, attributeToDelete);
+        ExternalAssetOwnerLoanProductAttributes attributeToDelete = getLoanProductAttribute(loanProductId, attributeId);
         externalAssetOwnerLoanProductAttributesRepository.delete(attributeToDelete);
         return buildResponseData(attributeToDelete);
     }
@@ -153,13 +151,6 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImpl implements 
         }
     }
 
-    private void validateLoanProductAttributeBelongsToLoanProduct(Long loanProductId, ExternalAssetOwnerLoanProductAttributes attribute) {
-        if (!attribute.getLoanProductId().equals(loanProductId)) {
-            throw new ExternalAssetOwnerLoanProductAttributesException(
-                    "The requested attribute does not belong to the loanProductId: " + loanProductId + ".");
-        }
-    }
-
     private void validateLoanProductAttributeKeysMatch(String attributeKeyFromRequest, String attributeKeyFromDB) {
         if (!attributeKeyFromRequest.equals(attributeKeyFromDB)) {
             throw new ExternalAssetOwnerLoanProductAttributesException(
@@ -184,13 +175,21 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImpl implements 
                 "The given attribute key or attribute value is not valid.");
     }
 
-    private ExternalAssetOwnerLoanProductAttributes getLoanProductAttribute(Long attributeId) {
+    /**
+     * Loads the attribute through its loan product. The existence check only picks which of the existing errors to
+     * report: not found, or found but belonging to another loan product.
+     */
+    private ExternalAssetOwnerLoanProductAttributes getLoanProductAttribute(Long loanProductId, Long attributeId) {
         Optional<ExternalAssetOwnerLoanProductAttributes> loanProductAttribute = externalAssetOwnerLoanProductAttributesRepository
-                .findById(attributeId);
-        if (loanProductAttribute.isEmpty()) {
+                .findByIdAndLoanProductId(attributeId, loanProductId);
+        if (loanProductAttribute.isPresent()) {
+            return loanProductAttribute.get();
+        }
+        if (!externalAssetOwnerLoanProductAttributesRepository.existsById(attributeId)) {
             throw new ExternalAssetOwnerLoanProductAttributeNotFoundException(attributeId);
         }
-        return loanProductAttribute.get();
+        throw new ExternalAssetOwnerLoanProductAttributesException(
+                "The requested attribute does not belong to the loanProductId: " + loanProductId + ".");
     }
 
     private ExternalAssetOwnerLoanProductAttributes createExternalAssetOwnerLoanProductAttribute(Long loanProductId, String attributeKey,

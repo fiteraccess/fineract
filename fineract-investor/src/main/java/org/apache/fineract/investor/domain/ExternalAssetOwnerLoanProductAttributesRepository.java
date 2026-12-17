@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.investor.domain;
 
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -25,6 +26,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface ExternalAssetOwnerLoanProductAttributesRepository extends JpaRepository<ExternalAssetOwnerLoanProductAttributes, Long>,
         JpaSpecificationExecutor<ExternalAssetOwnerLoanProductAttributes> {
+
+    Optional<ExternalAssetOwnerLoanProductAttributes> findByIdAndLoanProductId(Long id, Long loanProductId);
 
     @Query("SELECT CASE WHEN COUNT(attribute)>0 THEN TRUE ELSE FALSE END FROM ExternalAssetOwnerLoanProductAttributes attribute WHERE attribute.loanProductId =:loanProductId AND attribute.attributeKey =:attributeKey")
     boolean existsByLoanProductIdAndKey(@Param("loanProductId") Long loanProductId, @Param("attributeKey") String attributeKey);

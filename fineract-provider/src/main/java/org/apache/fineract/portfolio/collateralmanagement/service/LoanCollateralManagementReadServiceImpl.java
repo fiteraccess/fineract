@@ -41,12 +41,6 @@ public class LoanCollateralManagementReadServiceImpl implements LoanCollateralMa
     private final LoanRepository loanRepository;
 
     @Override
-    public List<LoanCollateralManagement> getLoanCollaterals(Long loanId) {
-        Loan loan = this.loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId));
-        return this.loanCollateralManagementRepository.findByLoan(loan);
-    }
-
-    @Override
     public LoanCollateralResponseData getLoanCollateralResponseData(Long collateralId) {
         LoanCollateralManagement loanCollateralManagement = this.loanCollateralManagementRepository.findById(collateralId)
                 .orElseThrow(() -> new LoanCollateralManagementNotFoundException(collateralId));

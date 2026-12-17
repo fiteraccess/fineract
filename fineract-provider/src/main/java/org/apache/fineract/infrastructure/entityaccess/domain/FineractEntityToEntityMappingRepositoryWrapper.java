@@ -37,8 +37,4 @@ public class FineractEntityToEntityMappingRepositoryWrapper {
         return this.fineractEntityToEntityMappingRepository.findById(id).orElseThrow(() -> new FineractEntityAccessNotFoundException(id));
     }
 
-    public void delete(final FineractEntityToEntityMapping mapId) {
-        this.fineractEntityToEntityMappingRepository.delete(mapId);
-    }
-
 }

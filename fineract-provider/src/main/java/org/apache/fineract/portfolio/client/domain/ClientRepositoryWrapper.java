@@ -18,8 +18,6 @@
  */
 package org.apache.fineract.portfolio.client.domain;
 
-import java.util.Collection;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.apache.fineract.infrastructure.security.service.PlatformSecurityContext;
@@ -52,10 +50,6 @@ public class ClientRepositoryWrapper {
             client.loadLazyCollections();
         }
         return client;
-    }
-
-    public List<Client> findAll(final Collection<Long> clientIds) {
-        return this.repository.findAllById(clientIds);
     }
 
     public void save(final Client client) {

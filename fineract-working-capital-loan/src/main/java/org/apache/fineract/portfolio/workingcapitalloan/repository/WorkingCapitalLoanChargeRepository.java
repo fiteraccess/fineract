@@ -23,6 +23,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.apache.fineract.portfolio.workingcapitalloan.data.WorkingCapitalLoanChargeData;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanCharge;
@@ -39,6 +40,8 @@ public interface WorkingCapitalLoanChargeRepository
     Long findIdByExternalId(ExternalId externalId);
 
     List<WorkingCapitalLoanCharge> findByLoanIdAndActiveTrueOrderByDueDateAscIdAsc(Long loanId);
+
+    Optional<WorkingCapitalLoanCharge> findByIdAndLoanId(Long id, Long loanId);
 
     @Query("""
             select new org.apache.fineract.portfolio.workingcapitalloan.data.WorkingCapitalLoanChargeData(

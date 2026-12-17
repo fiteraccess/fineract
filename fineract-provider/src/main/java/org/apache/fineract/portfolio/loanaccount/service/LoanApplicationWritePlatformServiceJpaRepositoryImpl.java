@@ -382,12 +382,6 @@ public class LoanApplicationWritePlatformServiceJpaRepositoryImpl implements Loa
             // loan
             if (ciList != null && !ciList.isEmpty()) {
                 final CalendarInstance calendarInstance = ciList.get(0);
-                final boolean isCalendarAssociatedWithEntity = this.calendarReadPlatformService.isCalendarAssociatedWithEntity(
-                        calendarInstance.getEntityId(), calendarInstance.getCalendar().getId(),
-                        CalendarEntityType.LOANS.getValue().longValue());
-                if (isCalendarAssociatedWithEntity && calendarId == null) {
-                    this.calendarRepository.delete(calendarInstance.getCalendar());
-                }
                 if (!calendarInstance.getCalendar().getId().equals(calendar.getId())) {
                     calendarInstance.updateCalendar(calendar);
                     this.calendarInstanceRepository.saveAndFlush(calendarInstance);

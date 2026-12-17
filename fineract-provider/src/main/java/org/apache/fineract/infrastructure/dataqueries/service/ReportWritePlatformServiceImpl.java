@@ -227,8 +227,6 @@ public class ReportWritePlatformServiceImpl implements ReportWritePlatformServic
                         // check parameter
                         if (jsonObject.has("parameterId") && !jsonObject.get("parameterId").isJsonNull()) {
                             final Long parameterId = jsonObject.get("parameterId").getAsLong();
-                            reportParameter = this.reportParameterRepository.findById(parameterId)
-                                    .orElseThrow(() -> new ReportParameterNotFoundException(parameterId));
                             if (!reportParameterUsageItem.hasParameterIdOf(parameterId)) {
                                 //
                                 throw new ReportParameterNotFoundException(parameterId);
