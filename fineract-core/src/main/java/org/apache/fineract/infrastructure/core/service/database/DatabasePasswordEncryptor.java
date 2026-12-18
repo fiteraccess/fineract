@@ -81,14 +81,15 @@ public class DatabasePasswordEncryptor implements PasswordEncryptor {
      * password known from configuration - and the result is the encryption of that known value. Only the historical
      * default cipher ({@value #DEFAULT_ENCRYPTION}) is handled.
      *
-     * @return the value in the current format; empty when {@code storedPassword} is blank or already current, when no
-     *         known plaintext is given, or when the stored value does not decrypt to it
+     * @return the value in the current format; empty when {@code storedPassword} is blank or already current, when
+     *         {@code knownPlaintext} is {@code null}, or when the stored value does not decrypt to it
      * @throws IllegalArgumentException
      *             when another legacy cipher is configured, or the value cannot be decrypted at all
      */
     public Optional<String> reencryptLegacy(String storedPassword, String knownPlaintext) {
-        if (storedPassword == null || storedPassword.isBlank() || EncryptionUtil.isCurrentFormat(storedPassword) || knownPlaintext == null
-                || knownPlaintext.isEmpty()) {
+        // an empty known password is valid: an unset read-only password is stored as the encryption of ""
+        if (storedPassword == null || storedPassword.isBlank() || EncryptionUtil.isCurrentFormat(storedPassword)
+                || knownPlaintext == null) {
             return Optional.empty();
         }
         String encryption = Optional.ofNullable(fineractProperties.getTenant())

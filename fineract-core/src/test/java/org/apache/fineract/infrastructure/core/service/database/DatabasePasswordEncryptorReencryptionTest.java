@@ -55,6 +55,19 @@ class DatabasePasswordEncryptorReencryptionTest {
     }
 
     @Test
+    void reencryptsALegacyEmptyPasswordProvenByAnEmptyKnownPassword() {
+        DatabasePasswordEncryptor encryptor = encryptor(LEGACY_FIXTURES.getProperty("master"));
+        String legacyEmpty = LEGACY_FIXTURES.getProperty("empty.AES/CBC/PKCS5Padding");
+
+        String reencrypted = encryptor.reencryptLegacy(legacyEmpty, "").orElseThrow();
+
+        assertThat(EncryptionUtil.isCurrentFormat(reencrypted)).isTrue();
+        assertThat(encryptor.decrypt(reencrypted)).isEmpty();
+        assertThat(encryptor.reencryptLegacy(legacyEmpty, "not-empty")).isEmpty();
+        assertThat(encryptor.reencryptLegacy(LEGACY_FIXTURES.getProperty("postgres.AES/CBC/PKCS5Padding"), "")).isEmpty();
+    }
+
+    @Test
     void refusesAutomaticConversionWithAnUnverifiedLegacyCipher() {
         String master = LEGACY_FIXTURES.getProperty("master");
         String legacy = LEGACY_FIXTURES.getProperty("postgres.AES/CBC/PKCS5Padding");
@@ -74,7 +87,7 @@ class DatabasePasswordEncryptorReencryptionTest {
         assertThat(encryptor.reencryptLegacy(current, "secret")).isEmpty();
         assertThat(encryptor.reencryptLegacy("", "secret")).isEmpty();
         assertThat(encryptor.reencryptLegacy(null, "secret")).isEmpty();
-        assertThat(encryptor.reencryptLegacy(LEGACY_FIXTURES.getProperty("postgres.AES/CBC/PKCS5Padding"), "")).isEmpty();
+        assertThat(encryptor.reencryptLegacy(LEGACY_FIXTURES.getProperty("postgres.AES/CBC/PKCS5Padding"), null)).isEmpty();
     }
 
     private static DatabasePasswordEncryptor encryptor(String masterPassword) {
