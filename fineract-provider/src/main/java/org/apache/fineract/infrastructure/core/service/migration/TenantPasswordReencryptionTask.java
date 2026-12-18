@@ -74,9 +74,9 @@ public class TenantPasswordReencryptionTask implements CustomTaskChange, Applica
             FROM tenant_server_connections
             """;
 
-    private static final String UPDATE_SCHEMA_PASSWORD = "UPDATE tenant_server_connections SET schema_password = ?"
+    private static final String UPDATE_PRIMARY_COLUMN = "UPDATE tenant_server_connections SET schema_password = ?"
             + " WHERE id = ? AND schema_password = ? AND master_password_hash = ?";
-    private static final String UPDATE_READONLY_PASSWORD = "UPDATE tenant_server_connections SET readonly_schema_password = ?"
+    private static final String UPDATE_READ_ONLY_COLUMN = "UPDATE tenant_server_connections SET readonly_schema_password = ?"
             + " WHERE id = ? AND readonly_schema_password = ? AND master_password_hash = ?";
 
     private static DatabasePasswordEncryptor databasePasswordEncryptor;
@@ -115,9 +115,9 @@ public class TenantPasswordReencryptionTask implements CustomTaskChange, Applica
         final String masterPasswordHash = row.getString("master_password_hash");
         final FineractProperties.FineractTenantProperties tenant = fineractProperties.getTenant();
         final List<Credential> credentials = List.of(
-                new Credential("schema_password", UPDATE_SCHEMA_PASSWORD, row.getString("schema_password"),
+                new Credential("schema_password", UPDATE_PRIMARY_COLUMN, row.getString("schema_password"),
                         tenant == null ? null : tenant.getPassword()),
-                new Credential("readonly_schema_password", UPDATE_READONLY_PASSWORD, row.getString("readonly_schema_password"),
+                new Credential("readonly_schema_password", UPDATE_READ_ONLY_COLUMN, row.getString("readonly_schema_password"),
                         tenant == null ? null : tenant.getReadOnlyPassword()));
         for (Credential credential : credentials) {
             final String stored = credential.stored();
