@@ -24,6 +24,11 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.1.xsd">
     <changeSet author="fineract" id="1" context="tenant_store_db">
         <preConditions onFail="CONTINUE">
+            <!-- Fiter fork: both the update and the encryption task operate on the entire store, so only provision
+                 read-only settings automatically in a single-connection store. -->
+            <sqlCheck expectedResult="1">
+                SELECT COUNT(*) FROM tenant_server_connections
+            </sqlCheck>
             <sqlCheck expectedResult="1">
                 SELECT count(1) FROM tenant_server_connections WHERE id = 1 and readonly_schema_password is null and readonly_schema_username is null and readonly_schema_name is null;
             </sqlCheck>

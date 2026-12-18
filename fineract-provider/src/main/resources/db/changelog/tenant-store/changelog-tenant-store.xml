@@ -34,4 +34,5 @@
      <include file="parts/0011_update_default_tenant_timezone.xml" relativeToChangelogFile="true"/>
      <include file="parts/0011_standardize_character_set_and_collation.xml" relativeToChangelogFile="true"/>
      <include file="parts/0012_m_tenant_oidc_config.xml" relativeToChangelogFile="true"/>
+     <include file="parts/0013_reencrypt_legacy_tenant_passwords.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
