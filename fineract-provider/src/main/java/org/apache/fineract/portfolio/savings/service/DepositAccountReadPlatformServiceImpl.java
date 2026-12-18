@@ -147,9 +147,30 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
         sqlBuilder.append(depositAccountMapper.schema());
         sqlBuilder.append(" where sa.deposit_type_enum = ? ");
         // always append at the end of a sql statement
-        sqlBuilder.append(paginationParameters.paginationSql());
+        sqlBuilder.append(paginationSql(paginationParameters));
 
         return jdbcTemplate.query(sqlBuilder.toString(), depositAccountMapper, new Object[] { depositAccountType.getValue() }); // NOSONAR
+    }
+
+    /**
+     * Same SQL as {@link PaginationParameters#paginationSql()}, but the sort column and direction are taken from fixed
+     * values: the column from {@code supportedOrderByValues}, the direction as ASC or DESC. Call it only after
+     * {@code validateParameterValues}, which rejects anything else.
+     */
+    private static String paginationSql(final PaginationParameters paginationParameters) {
+        final StringBuilder sql = new StringBuilder(50);
+        if (paginationParameters.hasOrderBy()) {
+            final String column = supportedOrderByValues.stream().filter(value -> value.equals(paginationParameters.getOrderBy()))
+                    .findFirst().orElseThrow();
+            sql.append("  order by ").append(column);
+            if (paginationParameters.hasSortOrder()) {
+                sql.append(' ').append("DESC".equalsIgnoreCase(paginationParameters.getSortOrder()) ? "DESC" : "ASC");
+            }
+        }
+        if (paginationParameters.hasLimit()) {
+            sql.append(' ').append(paginationParameters.limitSql());
+        }
+        return sql.toString();
     }
 
     @Override
@@ -168,7 +189,7 @@ public class DepositAccountReadPlatformServiceImpl implements DepositAccountRead
         sqlBuilder.append("select " + sqlGenerator.calcFoundRows() + " ");
         sqlBuilder.append(depositAccountMapper.schema());
         sqlBuilder.append(" where sa.deposit_type_enum = ? ");
-        sqlBuilder.append(paginationParameters.paginationSql());
+        sqlBuilder.append(paginationSql(paginationParameters));
 
         return this.paginationHelper.fetchPage(this.jdbcTemplate, sqlBuilder.toString(), new Object[] { depositAccountType.getValue() },
                 depositAccountMapper);
