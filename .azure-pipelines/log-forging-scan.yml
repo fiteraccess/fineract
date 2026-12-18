@@ -18,6 +18,9 @@ jobs:
 
     steps:
       - checkout: self
+        # the build derives its version from git tags (build.gradle)
+        fetchDepth: 0
+        fetchTags: true
 
       - task: JavaToolInstaller@0
         displayName: 'Set up JDK 25'

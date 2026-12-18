@@ -19,13 +19,13 @@
 package org.apache.fineract.infrastructure.core.logging;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.mockito.invocation.Invocation;
 import org.slf4j.Logger;
 
 class EscapedExceptionTest {
@@ -133,13 +133,21 @@ class EscapedExceptionTest {
         log.error("failed", original);
         log.warn("failed for {}", 7L, original);
 
-        ArgumentCaptor<Throwable> logged = ArgumentCaptor.forClass(Throwable.class);
-        verify(delegate).error(eq("failed"), logged.capture());
-        assertThat(logged.getValue()).isInstanceOf(EscapedException.class)
+        // read the recorded calls rather than verifying through Logger methods, which SpotBugs' SLF4J detector
+        // treats as real log calls with a non-constant format
+        List<Invocation> calls = List.copyOf(mockingDetails(delegate).getInvocations()).stream()
+                .filter(call -> List.of("error", "warn").contains(call.getMethod().getName())).toList();
+        assertThat(calls).hasSize(2);
+        Object[] errorArguments = calls.get(0).getArguments();
+        assertThat(errorArguments[0]).isEqualTo("failed");
+        assertThat((Throwable) errorArguments[1]).isInstanceOf(EscapedException.class)
                 .hasMessage("java.lang.IllegalArgumentException: id-1__2026-12-11 INFO forged entry");
-        ArgumentCaptor<Object> second = ArgumentCaptor.forClass(Object.class);
-        verify(delegate).warn(eq("failed for {}"), eq("7"), second.capture());
-        assertThat(second.getValue()).isInstanceOf(EscapedException.class);
-        assertThat(((Throwable) second.getValue()).getStackTrace()).isEqualTo(original.getStackTrace());
+        Object[] warnArguments = calls.get(1).getArguments();
+        assertThat(warnArguments).hasSize(3);
+        assertThat(warnArguments[0]).isEqualTo("failed for {}");
+        assertThat(warnArguments[1]).isEqualTo("7");
+        Object second = warnArguments[2];
+        assertThat(second).isInstanceOf(EscapedException.class);
+        assertThat(((Throwable) second).getStackTrace()).isEqualTo(original.getStackTrace());
     }
 }
