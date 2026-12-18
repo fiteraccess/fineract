@@ -18,7 +18,7 @@
  */
 package org.apache.fineract.infrastructure.springbatch.messagehandler.kafka;
 
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.springbatch.ContextualMessage;
 import org.apache.fineract.infrastructure.springbatch.InputChannelInterceptor;
 import org.apache.fineract.infrastructure.springbatch.messagehandler.StepExecutionRequestHandler;
@@ -32,9 +32,10 @@ import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
 @Conditional(KafkaWorkerCondition.class)
 public class KafkaRemoteMessageListener {
+
+    private static final SafeLogger log = SafeLogger.getLogger(KafkaRemoteMessageListener.class);
 
     @Autowired
     private StepExecutionRequestHandler stepExecutionRequestHandler;

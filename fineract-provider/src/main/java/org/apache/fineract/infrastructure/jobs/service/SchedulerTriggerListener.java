@@ -19,9 +19,9 @@
 package org.apache.fineract.infrastructure.jobs.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.ActionContext;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
 import org.quartz.JobExecutionContext;
@@ -30,10 +30,11 @@ import org.quartz.Trigger.CompletedExecutionInstruction;
 import org.quartz.TriggerListener;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @RequiredArgsConstructor
 @Component
 public class SchedulerTriggerListener implements TriggerListener {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SchedulerTriggerListener.class);
 
     private final TenantDetailsService tenantDetailsService;
     private final SchedulerVetoer schedulerVetoer;

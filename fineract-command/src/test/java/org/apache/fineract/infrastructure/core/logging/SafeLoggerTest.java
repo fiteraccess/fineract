@@ -127,6 +127,21 @@ class SafeLoggerTest {
     }
 
     @Test
+    void logsAPlaceholderForAValueWhoseToStringFails() {
+        Object key = new Object() {
+
+            @Override
+            public String toString() {
+                throw new IllegalStateException("formatting failed");
+            }
+        };
+
+        log.warn("key={}", key);
+
+        verify(delegate).warn("key={}", SafeLogger.FAILED_TO_STRING);
+    }
+
+    @Test
     void reportsTheDelegatesName() {
         when(delegate.getName()).thenReturn("org.apache.fineract.Example");
 

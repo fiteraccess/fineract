@@ -26,17 +26,18 @@ import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.data.ApiGlobalErrorResponse;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Provider
 @Component
 @RequiredArgsConstructor
 public class JakartaValidationExceptionMapper implements FineractExceptionMapper, ExceptionMapper<ConstraintViolationException> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(JakartaValidationExceptionMapper.class);
 
     @Override
     public Response toResponse(final ConstraintViolationException exception) {

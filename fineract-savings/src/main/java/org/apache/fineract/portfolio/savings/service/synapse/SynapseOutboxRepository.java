@@ -31,7 +31,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.portfolio.savings.data.synapse.OutboxEntry;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -39,8 +39,9 @@ import org.springframework.jdbc.core.RowMapper;
 /**
  * Task-type agnostic JDBC repository for the {@code synapse_outbox} table.
  */
-@Slf4j
 public class SynapseOutboxRepository {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseOutboxRepository.class);
 
     private final JdbcTemplate jdbcTemplate;
     private final Clock clock;

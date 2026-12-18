@@ -19,12 +19,12 @@
 package org.apache.fineract.infrastructure.configuration.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationAllowedValues;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationAllowedValues.AllowedValues;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationProperty;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationRepository;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
 import org.springframework.beans.factory.InitializingBean;
@@ -38,11 +38,12 @@ import org.springframework.stereotype.Service;
  * <p>
  * Never fails the startup: the check only reads and logs.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 @DependsOn({ "tenantDetailsService", "tenantDatabaseUpgradeService" })
 public class GlobalConfigurationAllowedValuesStartupCheck implements InitializingBean {
+
+    private static final SafeLogger log = SafeLogger.getLogger(GlobalConfigurationAllowedValuesStartupCheck.class);
 
     private final TenantDetailsService tenantDetailsService;
     private final GlobalConfigurationRepository globalConfigurationRepository;

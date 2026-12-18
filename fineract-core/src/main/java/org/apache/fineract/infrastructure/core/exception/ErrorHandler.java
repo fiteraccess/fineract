@@ -36,7 +36,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import javax.naming.AuthenticationException;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import net.fortuna.ical4j.validate.ValidationException;
 import org.apache.commons.collections4.SetUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -45,6 +44,7 @@ import org.apache.fineract.batch.exception.ErrorInfo;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exceptionmapper.DefaultExceptionMapper;
 import org.apache.fineract.infrastructure.core.exceptionmapper.FineractExceptionMapper;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.serialization.GoogleGsonSerializerHelper;
 import org.eclipse.persistence.exceptions.OptimisticLockException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,9 +65,10 @@ import org.springframework.stereotype.Component;
  * @see org.apache.fineract.batch.command.CommandStrategy
  */
 @Component
-@Slf4j
 @AllArgsConstructor
 public final class ErrorHandler {
+
+    private static final SafeLogger log = SafeLogger.getLogger(ErrorHandler.class);
 
     private static final Gson JSON_HELPER = GoogleGsonSerializerHelper.createGsonBuilder().create();
 

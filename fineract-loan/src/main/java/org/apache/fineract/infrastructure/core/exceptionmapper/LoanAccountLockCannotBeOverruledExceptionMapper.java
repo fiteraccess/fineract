@@ -22,16 +22,17 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.cob.exceptions.AccountLockCannotBeOverruledException;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Component;
 
 @Provider
 @Component
-@Slf4j
 public class LoanAccountLockCannotBeOverruledExceptionMapper implements ExceptionMapper<AccountLockCannotBeOverruledException> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(LoanAccountLockCannotBeOverruledExceptionMapper.class);
 
     @Override
     public Response toResponse(AccountLockCannotBeOverruledException exception) {

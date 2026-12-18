@@ -48,6 +48,9 @@ import org.slf4j.Marker;
  */
 public final class SafeLogger {
 
+    /** Logged in place of a value whose {@code toString()} throws, the same text SLF4J logs. */
+    static final String FAILED_TO_STRING = "[FAILED toString()]";
+
     private final Logger delegate;
 
     private SafeLogger(Logger delegate) {
@@ -74,7 +77,12 @@ public final class SafeLogger {
         if (argument instanceof Throwable throwable) {
             return EscapedException.of(throwable);
         }
-        return escapeLogParameter(argument);
+        try {
+            return escapeLogParameter(argument);
+        } catch (RuntimeException e) {
+            // As SLF4J does: a value whose toString() fails must not make the log call fail.
+            return FAILED_TO_STRING;
+        }
     }
 
     private static Object[] escape(Object[] arguments) {

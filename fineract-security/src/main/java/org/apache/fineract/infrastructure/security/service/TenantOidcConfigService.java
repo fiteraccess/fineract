@@ -21,8 +21,8 @@ package org.apache.fineract.infrastructure.security.service;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.TenantOidcConfig;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Service;
 
 /**
@@ -30,10 +30,11 @@ import org.springframework.stereotype.Service;
  * issuerUri to avoid a DB round-trip on every JWT validation. The cache is explicitly invalidated on save/delete, so
  * entries reflect the current DB state.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TenantOidcConfigService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(TenantOidcConfigService.class);
 
     private final TenantOidcConfigRepository repository;
     private final PasswordEncryptor passwordEncryptor;

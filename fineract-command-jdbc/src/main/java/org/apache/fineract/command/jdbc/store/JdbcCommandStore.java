@@ -30,7 +30,6 @@ import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.apache.fineract.command.core.Command;
 import org.apache.fineract.command.core.CommandState;
@@ -39,17 +38,19 @@ import org.apache.fineract.command.jdbc.JdbcCommandProperties;
 import org.apache.fineract.command.jdbc.store.domain.CommandEntity;
 import org.apache.fineract.command.jdbc.store.domain.CommandRepository;
 import org.apache.fineract.command.jdbc.store.mapping.CommandMapper;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.event.ApplicationStartedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
 
-@Slf4j
 @RequiredArgsConstructor
 @Component
 @ConditionalOnMissingBean(value = CommandStore.class, ignored = JdbcCommandStore.class)
 public class JdbcCommandStore implements CommandStore {
+
+    private static final SafeLogger log = SafeLogger.getLogger(JdbcCommandStore.class);
 
     private final CommandMapper mapper;
     private final CommandRepository repository;

@@ -22,8 +22,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.businessdate.domain.BusinessDateType;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.jobs.service.retainedearning.data.AccountGLJournalEntryAnnualSummaryData;
 import org.apache.fineract.infrastructure.jobs.service.retainedearning.services.RetainedEarningDataService;
@@ -39,11 +39,12 @@ import org.springframework.stereotype.Component;
  * Spring Batch ItemReader for Retained Earning Job. Fetches trial balance data and delegates processing to the data
  * service. Compatible with RetainedEarningJobWriter.
  */
-@Slf4j
 @Component
 @StepScope
 @RequiredArgsConstructor
 public class RetainedEarningJobReader implements ItemReader<AccountGLJournalEntryAnnualSummaryData>, StepExecutionListener {
+
+    private static final SafeLogger log = SafeLogger.getLogger(RetainedEarningJobReader.class);
 
     private final RetainedEarningDataService retainedEarningDataService;
     private final RetainedEarningConfigurationService retainedEarningConfigurationService;

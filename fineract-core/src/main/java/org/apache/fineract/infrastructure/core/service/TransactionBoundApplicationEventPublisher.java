@@ -19,7 +19,7 @@
 package org.apache.fineract.infrastructure.core.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -27,8 +27,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 @Component
 @RequiredArgsConstructor
-@Slf4j
 public class TransactionBoundApplicationEventPublisher {
+
+    private static final SafeLogger log = SafeLogger.getLogger(TransactionBoundApplicationEventPublisher.class);
 
     private final ApplicationEventPublisher applicationEventPublisher;
 

@@ -24,6 +24,7 @@ dependencies {
 
     // Core module dependency
     implementation(project(path: ':fineract-core'))
+    implementation(project(path: ':fineract-command'))
 
     // PostgreSQL driver for SQL injection prevention utilities
     implementation 'org.postgresql:postgresql'

@@ -19,13 +19,11 @@
 package org.apache.fineract.cob.tasklet;
 
 import com.google.common.collect.Lists;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.cob.converter.COBParameterConverter;
 import org.apache.fineract.cob.data.COBParameter;
 import org.apache.fineract.cob.domain.LockOwner;
@@ -34,6 +32,7 @@ import org.apache.fineract.cob.exceptions.LockCannotBeAppliedException;
 import org.apache.fineract.cob.resolver.CatchUpFlagResolver;
 import org.apache.fineract.cob.service.RetrieveIdService;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.jspecify.annotations.NonNull;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.StepContribution;
@@ -42,9 +41,10 @@ import org.springframework.batch.infrastructure.item.ExecutionContext;
 import org.springframework.batch.infrastructure.repeat.RepeatStatus;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Slf4j
 @RequiredArgsConstructor
 public abstract class ApplyCommonLockTasklet implements Tasklet {
+
+    private static final SafeLogger log = SafeLogger.getLogger(ApplyCommonLockTasklet.class);
 
     private static final long NUMBER_OF_RETRIES = 3;
     private static final String APPLY_LOCK_ATTEMPTS = "apply-lock-attempts";
@@ -59,7 +59,6 @@ public abstract class ApplyCommonLockTasklet implements Tasklet {
     public abstract LockOwner getLockOwner();
 
     @Override
-    @SuppressFBWarnings("SLF4J_SIGN_ONLY_FORMAT")
     public RepeatStatus execute(@NonNull StepContribution contribution, @NonNull ChunkContext chunkContext)
             throws LockCannotBeAppliedException {
         ExecutionContext executionContext = contribution.getStepExecution().getExecutionContext();

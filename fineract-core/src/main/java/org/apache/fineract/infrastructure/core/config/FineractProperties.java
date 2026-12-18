@@ -29,8 +29,8 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.security.domain.OidcFederationType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -270,8 +270,9 @@ public class FineractProperties {
 
     @Getter
     @Setter
-    @Slf4j
     public static class KafkaProperties {
+
+        private static final SafeLogger log = SafeLogger.getLogger(KafkaProperties.class);
 
         private String extraPropertiesKeyValueSeparator;
         private String extraPropertiesSeparator;

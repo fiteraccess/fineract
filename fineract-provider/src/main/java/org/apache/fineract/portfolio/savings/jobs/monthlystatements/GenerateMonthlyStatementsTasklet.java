@@ -19,7 +19,7 @@
 package org.apache.fineract.portfolio.savings.jobs.monthlystatements;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.portfolio.savings.service.synapse.SynapseMonthlyStatementPlanResponse;
 import org.apache.fineract.portfolio.savings.service.synapse.SynapseTransactionClient;
 import org.springframework.batch.core.scope.context.ChunkContext;
@@ -46,9 +46,10 @@ import org.springframework.batch.infrastructure.repeat.RepeatStatus;
  * Re-running is safe, and is also how a run interrupted by a restart is resumed: Synapse ignores a request for a month
  * it is already planning, and its unique index over account and period means re-selecting an account enqueues nothing.
  */
-@Slf4j
 @RequiredArgsConstructor
 public class GenerateMonthlyStatementsTasklet implements Tasklet {
+
+    private static final SafeLogger log = SafeLogger.getLogger(GenerateMonthlyStatementsTasklet.class);
 
     private final SynapseTransactionClient synapseClient;
 

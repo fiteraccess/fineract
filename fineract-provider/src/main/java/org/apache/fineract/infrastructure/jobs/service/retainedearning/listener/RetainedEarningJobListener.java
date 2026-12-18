@@ -24,7 +24,7 @@ import static org.apache.fineract.infrastructure.jobs.service.retainedearning.Re
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.listener.JobExecutionListener;
@@ -34,8 +34,9 @@ import org.springframework.stereotype.Component;
  * The job listener
  */
 @Component
-@Slf4j
 public class RetainedEarningJobListener implements JobExecutionListener {
+
+    private static final SafeLogger log = SafeLogger.getLogger(RetainedEarningJobListener.class);
 
     /**
      * {@inheritDoc}

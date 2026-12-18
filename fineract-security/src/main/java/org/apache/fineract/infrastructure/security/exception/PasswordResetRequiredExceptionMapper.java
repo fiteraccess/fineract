@@ -24,8 +24,8 @@ import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.serialization.ToApiJsonSerializer;
 import org.apache.fineract.infrastructure.security.data.AuthenticatedUserData;
 import org.springframework.context.annotation.Scope;
@@ -42,9 +42,10 @@ import org.springframework.stereotype.Component;
 @Provider
 @Component
 @Scope("singleton")
-@Slf4j
 @RequiredArgsConstructor
 public class PasswordResetRequiredExceptionMapper implements ExceptionMapper<PasswordResetRequiredException> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(PasswordResetRequiredExceptionMapper.class);
 
     private final ToApiJsonSerializer<AuthenticatedUserData> apiJsonSerializer;
 
