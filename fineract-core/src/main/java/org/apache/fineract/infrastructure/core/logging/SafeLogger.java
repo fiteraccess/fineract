@@ -31,9 +31,9 @@ import org.slf4j.Marker;
  * Every argument, and every message passed without a format, goes through
  * {@link org.apache.fineract.infrastructure.security.utils.LogParameterEscapeUtil#escapeLogParameter(Object)} (line
  * breaks and tabs become {@code _}, then commons-text {@code escapeJava}, a CWE-117 cleanser static analysers
- * recognise). Format strings are left as written: they are compile-time constants at the call site. {@link Throwable}
- * arguments are passed through unchanged so that SLF4J still prints their stack trace. Nothing is escaped when the
- * level is disabled.
+ * recognise). Format strings are left as written: they are compile-time constants at the call site. A {@link Throwable}
+ * is replaced by an {@link EscapedException}, an escaped copy with the same stack trace, so that SLF4J still prints the
+ * stack trace but no unescaped exception text reaches the log. Nothing is escaped when the level is disabled.
  * <p>
  * It deliberately does <b>not</b> implement {@link Logger}: analysers treat every {@code org.slf4j.Logger} as a log
  * sink, so a call on a {@code Logger}-typed wrapper would still be reported with the raw arguments. The method names
@@ -72,7 +72,7 @@ public final class SafeLogger {
 
     private static Object escape(Object argument) {
         if (argument instanceof Throwable throwable) {
-            return throwable;
+            return EscapedException.of(throwable);
         }
         return escapeLogParameter(argument);
     }
@@ -122,7 +122,7 @@ public final class SafeLogger {
 
     public void trace(String msg, Throwable t) {
         if (delegate.isTraceEnabled()) {
-            delegate.trace(escapeLogParameter(msg), t);
+            delegate.trace(escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -152,7 +152,7 @@ public final class SafeLogger {
 
     public void trace(Marker marker, String msg, Throwable t) {
         if (delegate.isTraceEnabled(marker)) {
-            delegate.trace(marker, escapeLogParameter(msg), t);
+            delegate.trace(marker, escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -190,7 +190,7 @@ public final class SafeLogger {
 
     public void debug(String msg, Throwable t) {
         if (delegate.isDebugEnabled()) {
-            delegate.debug(escapeLogParameter(msg), t);
+            delegate.debug(escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -220,7 +220,7 @@ public final class SafeLogger {
 
     public void debug(Marker marker, String msg, Throwable t) {
         if (delegate.isDebugEnabled(marker)) {
-            delegate.debug(marker, escapeLogParameter(msg), t);
+            delegate.debug(marker, escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -258,7 +258,7 @@ public final class SafeLogger {
 
     public void info(String msg, Throwable t) {
         if (delegate.isInfoEnabled()) {
-            delegate.info(escapeLogParameter(msg), t);
+            delegate.info(escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -288,7 +288,7 @@ public final class SafeLogger {
 
     public void info(Marker marker, String msg, Throwable t) {
         if (delegate.isInfoEnabled(marker)) {
-            delegate.info(marker, escapeLogParameter(msg), t);
+            delegate.info(marker, escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -326,7 +326,7 @@ public final class SafeLogger {
 
     public void warn(String msg, Throwable t) {
         if (delegate.isWarnEnabled()) {
-            delegate.warn(escapeLogParameter(msg), t);
+            delegate.warn(escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -356,7 +356,7 @@ public final class SafeLogger {
 
     public void warn(Marker marker, String msg, Throwable t) {
         if (delegate.isWarnEnabled(marker)) {
-            delegate.warn(marker, escapeLogParameter(msg), t);
+            delegate.warn(marker, escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -394,7 +394,7 @@ public final class SafeLogger {
 
     public void error(String msg, Throwable t) {
         if (delegate.isErrorEnabled()) {
-            delegate.error(escapeLogParameter(msg), t);
+            delegate.error(escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 
@@ -424,7 +424,7 @@ public final class SafeLogger {
 
     public void error(Marker marker, String msg, Throwable t) {
         if (delegate.isErrorEnabled(marker)) {
-            delegate.error(marker, escapeLogParameter(msg), t);
+            delegate.error(marker, escapeLogParameter(msg), EscapedException.of(t));
         }
     }
 }

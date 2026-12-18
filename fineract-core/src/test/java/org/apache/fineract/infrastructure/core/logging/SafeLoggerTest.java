@@ -66,23 +66,28 @@ class SafeLoggerTest {
     }
 
     @Test
-    void escapesVarargsButKeepsTheThrowableForTheStackTrace() {
+    void escapesVarargsAndLogsAnEscapedCopyOfTheThrowable() {
         IllegalStateException failure = new IllegalStateException("boom");
 
         log.error("{} {} {}", FORGED, "b\tc", 7, failure);
 
         ArgumentCaptor<Object[]> args = ArgumentCaptor.forClass(Object[].class);
         verify(delegate).error(anyString(), args.capture());
-        assertThat(args.getValue()).containsExactly(NEUTRALISED, "b_c", "7", failure);
+        assertThat(args.getValue()).hasSize(4).startsWith(NEUTRALISED, "b_c", "7");
+        assertThat((Throwable) args.getValue()[3]).isInstanceOf(EscapedException.class).hasMessage("java.lang.IllegalStateException: boom");
+        assertThat(((Throwable) args.getValue()[3]).getStackTrace()).isEqualTo(failure.getStackTrace());
     }
 
     @Test
-    void keepsAThrowablePassedAsTheSecondOfTwoArguments() {
+    void escapesAThrowablePassedAsTheSecondOfTwoArguments() {
         RuntimeException failure = new RuntimeException("x");
 
         log.error("Failed for {}", FORGED, failure);
 
-        verify(delegate).error("Failed for {}", NEUTRALISED, failure);
+        ArgumentCaptor<Object> logged = ArgumentCaptor.forClass(Object.class);
+        verify(delegate).error(org.mockito.ArgumentMatchers.eq("Failed for {}"), org.mockito.ArgumentMatchers.eq(NEUTRALISED),
+                logged.capture());
+        assertThat((Throwable) logged.getValue()).isInstanceOf(EscapedException.class).hasMessage("java.lang.RuntimeException: x");
     }
 
     @Test
