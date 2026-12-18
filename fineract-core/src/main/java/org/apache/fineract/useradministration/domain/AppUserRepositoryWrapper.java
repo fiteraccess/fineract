@@ -34,9 +34,9 @@ public class AppUserRepositoryWrapper {
     }
 
     public AppUser fetchSystemUser() {
-        AppUser user = this.appUserRepository.findAppUserByName(AppUserConstants.SYSTEM_USER_NAME);
+        AppUser user = this.appUserRepository.findAppUserByName(AppUserConstants.SYSTEM_PRINCIPAL);
         if (user == null) {
-            throw new UserNotFoundException(AppUserConstants.SYSTEM_USER_NAME);
+            throw new UserNotFoundException(AppUserConstants.SYSTEM_PRINCIPAL);
         }
         return user;
     }

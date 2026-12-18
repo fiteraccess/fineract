@@ -54,8 +54,8 @@ class GmailBackedPlatformEmailServiceTest {
     void setUp() {
         ExternalServicesPropertiesReadPlatformService externalServices = mock(ExternalServicesPropertiesReadPlatformService.class);
         String smtpPassword = UUID.randomUUID().toString();
-        when(externalServices.getSMTPCredentials()).thenReturn(new SMTPCredentialsData().setUsername("user").setPassword(smtpPassword)
-                .setHost("localhost").setPort("25").setFromEmail(FROM));
+        when(externalServices.getSMTPCredentials()).thenReturn(new SMTPCredentialsData().setUsername(UUID.randomUUID().toString())
+                .setPassword(smtpPassword).setHost("localhost").setPort("25").setFromEmail(FROM));
         underTest = new GmailBackedPlatformEmailService(externalServices);
     }
 

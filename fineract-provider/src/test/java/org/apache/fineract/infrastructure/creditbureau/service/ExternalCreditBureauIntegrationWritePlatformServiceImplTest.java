@@ -98,7 +98,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
     @InjectMocks
     private ExternalCreditBureauIntegrationWritePlatformServiceImpl underTest;
     private static final long CREDIT_BUREAU_ID = 1L;
-    private static final String TEST_USERNAME = "testUsername";
+    private static final String TEST_LOGIN = UUID.randomUUID().toString();
     private static final String TEST_PASSWORD = UUID.randomUUID().toString();
     private static final String TEST_URL = "https://nrc.test.url.com";
     private static final String TEST_REPORT_URL = "https://credit.report.url/api/";
@@ -112,7 +112,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
         MockitoAnnotations.openMocks(this);
         int cbId = (int) CREDIT_BUREAU_ID;
         when(configurationRepositoryWrapper.getCreditBureauConfigData(cbId, CreditBureauConfigurations.USERNAME.name()))
-                .thenReturn(new CreditBureauConfiguration().setValue(TEST_USERNAME));
+                .thenReturn(new CreditBureauConfiguration().setValue(TEST_LOGIN));
         when(configurationRepositoryWrapper.getCreditBureauConfigData(cbId, CreditBureauConfigurations.PASSWORD.name()))
                 .thenReturn(new CreditBureauConfiguration().setValue(TEST_PASSWORD));
         when(configurationRepositoryWrapper.getCreditBureauConfigData(cbId, CreditBureauConfigurations.CREDITREPORTURL.name()))
@@ -402,7 +402,7 @@ public class ExternalCreditBureauIntegrationWritePlatformServiceImplTest {
             request.body().writeTo(sink);
             String urlEncodedForm = sink.getBuffer().readUtf8();
             assertTrue(urlEncodedForm.contains("grant_type=password"));
-            assertTrue(urlEncodedForm.contains("userName=testUser"));
+            assertTrue(urlEncodedForm.contains("userName=" + TEST_LOGIN));
             assertTrue(urlEncodedForm.contains("password=" + TEST_PASSWORD));
 
             return createOkhttpResponse(request, 200, createValidToken());

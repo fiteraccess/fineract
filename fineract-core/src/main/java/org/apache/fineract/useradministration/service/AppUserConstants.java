@@ -31,7 +31,8 @@ public final class AppUserConstants {
     public static final String IS_PASSWORD_RESET_ALLOWED = "isPasswordResetAllowed";
 
     // TODO: Remove hard coding of system user name and make this a configurable parameter
-    public static final String SYSTEM_USER_NAME = "system";
+    /** Login name of the built-in system account that runs jobs. An identifier, not a credential. */
+    public static final String SYSTEM_PRINCIPAL = "system";
     public static final Long ADMIN_USER_ID = 1L;
     public static final Long SYSTEM_USER_ID = 2L;
 }
