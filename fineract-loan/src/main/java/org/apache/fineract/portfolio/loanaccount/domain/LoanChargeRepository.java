@@ -31,6 +31,12 @@ public interface LoanChargeRepository extends JpaRepository<LoanCharge, Long>, J
 
     Optional<LoanCharge> findByIdAndLoan_Id(Long id, Long loanId);
 
+    /**
+     * Whether the charge exists on a loan other than {@code loanId}. A charge always has a loan, so when
+     * {@link #findByIdAndLoan_Id} finds nothing this is the same as asking whether the charge exists at all.
+     */
+    boolean existsByIdAndLoan_IdNot(Long id, Long loanId);
+
     String FIND_ID_BY_EXTERNAL_ID = "SELECT loanCharge.id FROM LoanCharge loanCharge WHERE loanCharge.externalId = :externalId";
 
     @Query(FIND_ID_BY_EXTERNAL_ID)

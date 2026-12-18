@@ -29,6 +29,13 @@ public interface ExternalAssetOwnerLoanProductAttributesRepository extends JpaRe
 
     Optional<ExternalAssetOwnerLoanProductAttributes> findByIdAndLoanProductId(Long id, Long loanProductId);
 
+    /**
+     * Whether the attribute exists on a loan product other than {@code loanProductId}. An attribute always has a loan
+     * product, so when {@link #findByIdAndLoanProductId} finds nothing this is the same as asking whether the attribute
+     * exists at all.
+     */
+    boolean existsByIdAndLoanProductIdNot(Long id, Long loanProductId);
+
     @Query("SELECT CASE WHEN COUNT(attribute)>0 THEN TRUE ELSE FALSE END FROM ExternalAssetOwnerLoanProductAttributes attribute WHERE attribute.loanProductId =:loanProductId AND attribute.attributeKey =:attributeKey")
     boolean existsByLoanProductIdAndKey(@Param("loanProductId") Long loanProductId, @Param("attributeKey") String attributeKey);
 }

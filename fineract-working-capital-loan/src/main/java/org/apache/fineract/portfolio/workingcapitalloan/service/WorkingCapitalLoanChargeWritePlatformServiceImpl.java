@@ -359,7 +359,7 @@ public class WorkingCapitalLoanChargeWritePlatformServiceImpl implements Working
                 .orElseThrow(() -> new WorkingCapitalLoanNotFoundException(loanId));
         // Load the charge through its loan; the existence check only picks which of the existing errors to report.
         final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findByIdAndLoanId(wcLoanChargeId, loanId).orElseThrow(() -> {
-            if (!loanChargeRepository.existsById(wcLoanChargeId)) {
+            if (!loanChargeRepository.existsByIdAndLoanIdNot(wcLoanChargeId, loanId)) {
                 return new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId);
             }
             return new WorkingCapitalLoanChargeAdjustmentException("wc.loan.charge.adjustment.charge.not.belongs.to.loan",
@@ -441,7 +441,7 @@ public class WorkingCapitalLoanChargeWritePlatformServiceImpl implements Working
                 .orElseThrow(() -> new WorkingCapitalLoanNotFoundException(loanId));
         // Load the charge through its loan; the existence check only picks which of the existing errors to report.
         final WorkingCapitalLoanCharge wcCharge = loanChargeRepository.findByIdAndLoanId(wcLoanChargeId, loanId).orElseThrow(() -> {
-            if (!loanChargeRepository.existsById(wcLoanChargeId)) {
+            if (!loanChargeRepository.existsByIdAndLoanIdNot(wcLoanChargeId, loanId)) {
                 return new WorkingCapitalLoanChargeNotFoundException(wcLoanChargeId);
             }
             return new WorkingCapitalLoanChargeWaiverException("wc.loan.charge.waiver.charge.not.belongs.to.loan",

@@ -185,7 +185,7 @@ public class ExternalAssetOwnerLoanProductAttributesWriteServiceImpl implements 
         if (loanProductAttribute.isPresent()) {
             return loanProductAttribute.get();
         }
-        if (!externalAssetOwnerLoanProductAttributesRepository.existsById(attributeId)) {
+        if (!externalAssetOwnerLoanProductAttributesRepository.existsByIdAndLoanProductIdNot(attributeId, loanProductId)) {
             throw new ExternalAssetOwnerLoanProductAttributeNotFoundException(attributeId);
         }
         throw new ExternalAssetOwnerLoanProductAttributesException(
