@@ -156,7 +156,7 @@ public class AddressWritePlatformServiceImpl implements AddressWritePlatformServ
             throw new AddressNotFoundException(clientId);
         }
 
-        final Address addobj = this.addressRepository.getReferenceById(addressId);
+        final Address addobj = clientAddressObj.getAddress();
 
         if (!command.stringValueOfParameterNamed("street").isEmpty()) {
             is_address_update = true;

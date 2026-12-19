@@ -40,9 +40,4 @@ public class NotificationGeneratorReadRepositoryWrapperImpl implements Notificat
         return this.notificationRepository.findAll();
     }
 
-    @Override
-    public void delete(Long id) {
-        this.notificationRepository.deleteById(id);
-    }
-
 }

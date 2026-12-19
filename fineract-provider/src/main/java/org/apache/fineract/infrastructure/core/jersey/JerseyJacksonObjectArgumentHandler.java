@@ -121,7 +121,9 @@ public class JerseyJacksonObjectArgumentHandler<T> implements MessageBodyReader<
             // AUTO_CLOSE_TARGET is disabled so Jersey's CommittingOutputStream stays open for the rest of
             // the WriterInterceptor chain (the GZip interceptor in particular). The removed
             // MappingJackson2HttpMessageConverter used StreamUtils.nonClosing(..) for the same reason.
-            ObjectWriter writer = objectMapper.writer().without(JsonGenerator.Feature.AUTO_CLOSE_TARGET);
+            // HTML-significant characters are written as unicode escapes, as the Gson-serialized responses already are
+            // (CWE-80); clients decode them to the same values.
+            ObjectWriter writer = objectMapper.writer().without(JsonGenerator.Feature.AUTO_CLOSE_TARGET).with(HtmlSafeJsonEscapes.INSTANCE);
             // Container and Optional returns are serialised against the declared generic type, so the
             // element type is taken from the signature rather than from each element's runtime class -
             // this is what the converter did via ObjectWriter.forType(..). Plain POJOs keep runtime typing.

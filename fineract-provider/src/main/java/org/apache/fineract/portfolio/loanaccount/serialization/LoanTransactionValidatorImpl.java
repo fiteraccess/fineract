@@ -158,11 +158,12 @@ public class LoanTransactionValidatorImpl implements LoanTransactionValidator {
 
             validatePaymentDetails(baseDataValidator, element);
 
+            // Loaded before the post-dated checks so they validate against this loan instead of reading it again.
+            final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(loanId, true);
             if (command.parameterExists("postDatedChecks")) {
-                this.validateDisbursementWithPostDatedChecks(command.json(), loanId);
+                this.validateDisbursementWithPostDatedChecks(command.json(), loan);
             }
 
-            final Loan loan = this.loanRepositoryWrapper.findOneWithNotFoundDetection(loanId, true);
             validateLoanClientIsActive(loan);
             validateLoanGroupIsActive(loan);
 
@@ -250,11 +251,11 @@ public class LoanTransactionValidatorImpl implements LoanTransactionValidator {
         });
     }
 
-    protected void validateDisbursementWithPostDatedChecks(final String json, final Long loanId) {
+    protected void validateDisbursementWithPostDatedChecks(final String json, final Loan loan) {
         final JsonElement jsonElement = this.fromApiJsonHelper.parse(json);
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
         final DataValidatorBuilder baseDataValidator = new DataValidatorBuilder(dataValidationErrors).resource("loan.disbursement");
-        final Loan loan = this.loanRepository.findById(loanId).orElseThrow(() -> new LoanNotFoundException(loanId));
+        final Long loanId = loan.getId();
         final List<LoanRepaymentScheduleInstallment> loanRepaymentScheduleInstallment = loan.getRepaymentScheduleInstallments();
 
         JsonObject jsonObject = jsonElement.getAsJsonObject();

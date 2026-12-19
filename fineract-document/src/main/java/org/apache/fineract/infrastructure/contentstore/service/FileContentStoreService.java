@@ -28,7 +28,6 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.contentstore.data.ContentStoreType;
 import org.apache.fineract.infrastructure.contentstore.detector.ContentDetectorContext;
@@ -43,15 +42,17 @@ import org.apache.fineract.infrastructure.contentstore.policy.DefaultPreUploadCo
 import org.apache.fineract.infrastructure.contentstore.util.ContentPathRandomizer;
 import org.apache.fineract.infrastructure.contentstore.util.ContentPathSanitizer;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-@Slf4j
 @RequiredArgsConstructor
 @Service
 @ConditionalOnProperty(name = "fineract.content.filesystem.enabled", havingValue = "true")
 public class FileContentStoreService implements ContentStoreService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(FileContentStoreService.class);
 
     private final ContentPathSanitizer pathSanitizer;
     private final ContentPathRandomizer pathRandomizer;

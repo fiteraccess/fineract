@@ -21,7 +21,7 @@ package org.apache.fineract.useradministration.service;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.PlatformEmailService;
 import org.apache.fineract.infrastructure.security.service.RandomPasswordGenerator;
 import org.apache.fineract.useradministration.domain.AppUser;
@@ -30,10 +30,11 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ForgotPasswordServiceImpl implements ForgotPasswordService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(ForgotPasswordServiceImpl.class);
 
     private static final int TEMPORARY_PASSWORD_LENGTH = 13;
     private static final int TEMPORARY_PASSWORD_EXPIRY_HOURS = 1;

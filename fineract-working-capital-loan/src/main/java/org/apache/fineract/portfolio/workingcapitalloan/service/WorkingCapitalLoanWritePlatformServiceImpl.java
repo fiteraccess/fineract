@@ -1762,14 +1762,13 @@ public class WorkingCapitalLoanWritePlatformServiceImpl implements WorkingCapita
     }
 
     /**
-     * Swaps the balance for a fresh one, as loan creation sets it up. The old row is deleted and flushed first: the
-     * balance is unique per loan, and Hibernate would otherwise insert the new row before deleting the old one.
+     * Swaps the balance for a fresh one, as loan creation sets it up. Clearing the old balance reference lets orphan
+     * removal delete it; the flush sends that delete to the database before the new row is inserted, as the balance is
+     * unique per loan.
      */
     private void replaceBalance(final WorkingCapitalLoan loan) {
-        final WorkingCapitalLoanBalance staleBalance = loan.getBalance();
-        if (staleBalance != null) {
+        if (loan.getBalance() != null) {
             loan.setBalance(null);
-            balanceRepository.delete(staleBalance);
             balanceRepository.flush();
         }
         final WorkingCapitalLoanBalance freshBalance = WorkingCapitalLoanBalance.createFor(loan);

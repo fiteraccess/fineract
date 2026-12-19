@@ -96,16 +96,11 @@ public class AppUserReadPlatformServiceImpl implements AppUserReadPlatformServic
 
         final String callerHierarchy = this.context.authenticatedUser().getOffice().getHierarchy();
 
-        final AppUser user = this.appUserRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-        if (user.isDeleted()) {
+        if (callerHierarchy == null) {
             throw new UserNotFoundException(userId);
         }
-        // Scope the target user to the caller's office hierarchy, as retrieveAllUsers does. The linked staff below
-        // is read without a hierarchy filter, so this check is what keeps users outside the caller's tree unreadable.
-        final String userHierarchy = user.getOffice().getHierarchy();
-        if (userHierarchy == null || callerHierarchy == null || !userHierarchy.startsWith(callerHierarchy)) {
-            throw new UserNotFoundException(userId);
-        }
+        final AppUser user = this.appUserRepository.findByIdAndDeletedFalseAndOffice_HierarchyStartingWith(userId, callerHierarchy)
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         final Collection<RoleData> availableRoles = this.roleReadPlatformService.retrieveAll();
 

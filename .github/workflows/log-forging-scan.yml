@@ -1,0 +1,29 @@
+# Fiter fork: fails a pull request that logs untrusted data without neutralisation (CWE-117).
+# Mirrored in .azure-pipelines/log-forging-scan.yml.
+name: Log forging scan
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  log-forging-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v4
+        with:
+          # the build derives its version from git tags (build.gradle)
+          fetch-depth: 0
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@dded0888837ed1f317902acf8a20df0ad188d165 # v4
+        with:
+          java-version: '25'
+          distribution: 'zulu'
+          cache: gradle
+
+      - name: Scan for log forging
+        run: .github/codeql/run-log-forging-scan.sh

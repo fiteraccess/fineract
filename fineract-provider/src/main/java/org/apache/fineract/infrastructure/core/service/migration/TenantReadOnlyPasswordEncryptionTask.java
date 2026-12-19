@@ -45,7 +45,7 @@ public class TenantReadOnlyPasswordEncryptionTask implements CustomTaskChange, A
     private static DatabasePasswordEncryptor databasePasswordEncryptor;
 
     private static final String SELECT_READ_ONLY_PASSWORDS = """
-            SELECT id, readonly_schema_password
+            SELECT id, readonly_schema_password, master_password_hash
             FROM tenant_server_connections
             WHERE readonly_schema_password IS NOT NULL
               AND readonly_schema_password <> ''
@@ -82,6 +82,13 @@ public class TenantReadOnlyPasswordEncryptionTask implements CustomTaskChange, A
 
                 while (rs.next()) {
                     long id = rs.getLong("id");
+                    // The row's hash also vouches for its primary password: never replace a hash written with another
+                    // master password, or the primary password could no longer be decrypted.
+                    String existingHash = rs.getString("master_password_hash");
+                    if (existingHash != null && !existingHash.isBlank()
+                            && !databasePasswordEncryptor.isMasterPasswordHashValid(existingHash)) {
+                        throw new CustomChangeException("Master password mismatch for tenant connection " + id);
+                    }
                     String readOnlySchemaPassword = rs.getString("readonly_schema_password");
                     String encryptedPassword = databasePasswordEncryptor.encrypt(readOnlySchemaPassword);
 

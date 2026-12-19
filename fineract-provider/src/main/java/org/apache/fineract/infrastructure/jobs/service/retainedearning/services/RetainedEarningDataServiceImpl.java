@@ -36,11 +36,11 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.AllArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.fineract.accounting.retainedearning.domain.AccountGLJournalEntryAnnualSummary;
 import org.apache.fineract.accounting.retainedearning.domain.AccountGLJournalEntryAnnualSummaryRepository;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.dataqueries.service.DatatableExportTargetParameter;
 import org.apache.fineract.infrastructure.jobs.service.retainedearning.RetainedEarningConfigurationService;
 import org.apache.fineract.infrastructure.jobs.service.retainedearning.data.AccountGLJournalEntryAnnualSummaryData;
@@ -57,8 +57,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 @AllArgsConstructor
-@Slf4j
 public class RetainedEarningDataServiceImpl implements RetainedEarningDataService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(RetainedEarningDataServiceImpl.class);
 
     private final ReportingProcessService reportingProcessService;
 

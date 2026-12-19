@@ -37,7 +37,8 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(value = "fineract.command.hooks.username-pre", havingValue = "true")
 final class UsernameCommandHook implements CommandHookBefore<Object> {
 
-    private static final String DEFAULT_USERNAME = "unknown";
+    /** Recorded when no one is authenticated. A label, not a credential. */
+    private static final String UNAUTHENTICATED_ACTOR = "unknown";
 
     @Override
     public void onBefore(Command<Object> command) {
@@ -57,6 +58,6 @@ final class UsernameCommandHook implements CommandHookBefore<Object> {
             }
         }
 
-        return DEFAULT_USERNAME;
+        return UNAUTHENTICATED_ACTOR;
     }
 }

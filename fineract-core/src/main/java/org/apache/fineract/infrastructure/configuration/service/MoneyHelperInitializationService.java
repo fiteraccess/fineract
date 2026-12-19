@@ -19,11 +19,11 @@
 package org.apache.fineract.infrastructure.configuration.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.configuration.api.GlobalConfigurationConstants;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationProperty;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationRepositoryWrapper;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,9 +38,10 @@ import org.springframework.stereotype.Service;
  * restart to take effect.
  */
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class MoneyHelperInitializationService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(MoneyHelperInitializationService.class);
 
     // TODO: this is preventing the circular dependency...
     @Lazy

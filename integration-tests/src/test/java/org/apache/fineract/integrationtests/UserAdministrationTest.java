@@ -136,7 +136,7 @@ public class UserAdministrationTest extends FeignIntegrationTest {
 
     @Test
     public void testModifySystemUser() {
-        final Long userId = FeignUserHelper.getUserIdByUsername(AppUserConstants.SYSTEM_USER_NAME);
+        final Long userId = FeignUserHelper.getUserIdByUsername(AppUserConstants.SYSTEM_PRINCIPAL);
         Assertions.assertNotNull(userId);
 
         Assertions.assertEquals(403, FeignUserHelper.updateUsernameExpectingError(userId, "systemtest").getStatus());

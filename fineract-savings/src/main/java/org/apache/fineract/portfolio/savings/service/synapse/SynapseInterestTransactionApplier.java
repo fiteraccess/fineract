@@ -23,10 +23,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.GeneralPlatformDomainRuleException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.SavingsAccountTransactionType;
 import org.apache.fineract.portfolio.savings.SavingsProductCategory;
@@ -43,9 +43,10 @@ import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransactionSum
  * This class is intentionally NOT annotated with {@code @Service} — it is registered as a conditional bean in
  * {@code SavingsConfiguration} (only when {@code fineract.synapse.enabled=true}).
  */
-@Slf4j
 @RequiredArgsConstructor
 public class SynapseInterestTransactionApplier {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseInterestTransactionApplier.class);
 
     private static final Map<String, SavingsAccountTransactionType> TRANSACTION_TYPES = Map.of("INTEREST_POSTING",
             SavingsAccountTransactionType.INTEREST_POSTING, "OVERDRAFT_INTEREST", SavingsAccountTransactionType.OVERDRAFT_INTEREST,

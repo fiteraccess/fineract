@@ -29,15 +29,16 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.springframework.modulith.core.ApplicationModule;
 import org.springframework.modulith.core.ApplicationModuleDependency;
 import org.springframework.modulith.core.ApplicationModules;
 
-@Slf4j
 class AllModulesCrossFeatureBoundaryTest {
+
+    private static final SafeLogger log = SafeLogger.getLogger(AllModulesCrossFeatureBoundaryTest.class);
 
     private static final String BASE = "org.apache.fineract";
 

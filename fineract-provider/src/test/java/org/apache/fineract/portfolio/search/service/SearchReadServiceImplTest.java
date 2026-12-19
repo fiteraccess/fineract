@@ -37,6 +37,8 @@ import org.apache.fineract.portfolio.search.data.AdHocSearchQueryData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -94,5 +96,34 @@ class SearchReadServiceImplTest {
 
         assertThrows(PlatformApiDataValidationException.class, () -> service.retrieveAdHocQueryMatchingData(request));
         verify(namedParameterJdbcTemplate, never()).query(anyString(), any(MapSqlParameterSource.class), any(RowMapper.class));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = { "' = '|=", "' > '|>", "' >= '|>=", "' < '|<", "' <= '|<=" })
+    void retrieveAdHocQueryMatchingDataAppendsFixedOperatorForOutstandingAmountCondition(final String requested, final String expected) {
+        final AdHocQuerySearchRequest request = AdHocQuerySearchRequest.builder().includeOutstandingAmount(true)
+                .outstandingAmountCondition(requested).outstandingAmount(BigDecimal.valueOf(100)).build();
+        doReturn(List.<AdHocSearchQueryData>of()).when(namedParameterJdbcTemplate).query(anyString(), any(MapSqlParameterSource.class),
+                any(RowMapper.class));
+
+        service.retrieveAdHocQueryMatchingData(request);
+
+        final ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(namedParameterJdbcTemplate).query(sqlCaptor.capture(), any(MapSqlParameterSource.class), any(RowMapper.class));
+        assertTrue(sqlCaptor.getValue().contains(" a.outstandingAmt " + expected + " :outstandingAmount "));
+    }
+
+    @Test
+    void retrieveAdHocQueryMatchingDataAcceptsBetweenInAnyCase() {
+        final AdHocQuerySearchRequest request = AdHocQuerySearchRequest.builder().includeOutstandingAmount(true)
+                .outstandingAmountCondition("BETWEEN").minOutstandingAmount(BigDecimal.ONE).maxOutstandingAmount(BigDecimal.TEN).build();
+        doReturn(List.<AdHocSearchQueryData>of()).when(namedParameterJdbcTemplate).query(anyString(), any(MapSqlParameterSource.class),
+                any(RowMapper.class));
+
+        service.retrieveAdHocQueryMatchingData(request);
+
+        final ArgumentCaptor<String> sqlCaptor = ArgumentCaptor.forClass(String.class);
+        verify(namedParameterJdbcTemplate).query(sqlCaptor.capture(), any(MapSqlParameterSource.class), any(RowMapper.class));
+        assertTrue(sqlCaptor.getValue().contains(" a.outstandingAmt between :minOutstandingAmount and :maxOutstandingAmount "));
     }
 }

@@ -23,11 +23,11 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformService;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.apache.fineract.infrastructure.core.exception.GeneralPlatformDomainRuleException;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.SavingsAccountTransactionType;
 import org.apache.fineract.portfolio.savings.data.SavingsAccountingBridgeDTO;
@@ -46,9 +46,10 @@ import org.apache.fineract.useradministration.domain.AppUserRepositoryWrapper;
  * journal-entry posting because the ESCHEAT transition bundles state mutation, an ESCHEAT transaction, and a Dr
  * SAVINGS_CONTROL / Cr ESCHEAT_LIABILITY journal entry into one atomic unit.
  */
-@Slf4j
 @RequiredArgsConstructor
 public class SynapseDormancyStateApplier {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseDormancyStateApplier.class);
 
     private final SavingsAccountTransactionRepository transactionRepository;
     private final SavingsAccountRepositoryWrapper savingsAccountRepositoryWrapper;

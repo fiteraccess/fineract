@@ -437,7 +437,7 @@ public class AppUser extends AbstractPersistableCustom<Long> implements Platform
 
     public boolean isSystemUser() {
         // TODO Determine system user by ID not by user name
-        return this.username.equals(AppUserConstants.SYSTEM_USER_NAME);
+        return this.username.equals(AppUserConstants.SYSTEM_PRINCIPAL);
     }
 
     @Override
@@ -755,7 +755,7 @@ public class AppUser extends AbstractPersistableCustom<Long> implements Platform
     }
 
     private static boolean resolveLoginRetryLimitEnabled(final String username, final boolean requestedValue) {
-        if (AppUserConstants.SYSTEM_USER_NAME.equalsIgnoreCase(username)) {
+        if (AppUserConstants.SYSTEM_PRINCIPAL.equalsIgnoreCase(username)) {
             return false;
         }
         return requestedValue;

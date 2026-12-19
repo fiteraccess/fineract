@@ -24,10 +24,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.config.FineractProperties.FineractSecurityProperties.FineractSecurityOidcFederationProperties.OidcIssuerProperties;
 import org.apache.fineract.infrastructure.core.domain.TenantOidcConfig;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.security.converter.FineractOidcJwtAuthenticationConverter;
 import org.apache.fineract.infrastructure.security.service.TenantOidcConfigService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -53,11 +53,12 @@ import org.springframework.stereotype.Component;
  * Built {@link AuthenticationManager} instances are cached in memory keyed by {@code issuerUri}. The cache entry is
  * invalidated via {@link #evictFromCache(String)} when the DB config changes.
  */
-@Slf4j
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty("fineract.security.oidc-federation.enabled")
 public class DynamicJwtIssuerAuthenticationManagerResolver implements AuthenticationManagerResolver<HttpServletRequest> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(DynamicJwtIssuerAuthenticationManagerResolver.class);
 
     private final TenantOidcConfigService tenantOidcConfigService;
     private final FineractOidcJwtAuthenticationConverter jwtConverter;

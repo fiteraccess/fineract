@@ -1,0 +1,6 @@
+# Fiter fork: local CodeQL queries run in CI (see .github/codeql/run-log-forging-scan.sh).
+name: fiter/java-queries
+version: 0.0.1
+library: false
+dependencies:
+  codeql/java-all: "*"

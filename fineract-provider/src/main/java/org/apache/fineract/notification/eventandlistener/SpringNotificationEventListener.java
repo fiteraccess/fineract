@@ -19,7 +19,7 @@
 package org.apache.fineract.notification.eventandlistener;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.notification.data.NotificationData;
 import org.jspecify.annotations.NonNull;
@@ -30,8 +30,9 @@ import org.springframework.stereotype.Component;
 @Component
 @Profile("!activeMqEnabled")
 @RequiredArgsConstructor
-@Slf4j
 public class SpringNotificationEventListener implements ApplicationListener<NotificationEvent> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SpringNotificationEventListener.class);
 
     private final NotificationEventListener notificationEventListener;
 

@@ -25,9 +25,8 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenantConnection;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.database.DatabasePasswordEncryptor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -35,7 +34,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class TenantDataSourceFactory {
 
-    private static final Logger LOG = LoggerFactory.getLogger(TenantDataSourceFactory.class);
+    private static final SafeLogger LOG = SafeLogger.getLogger(TenantDataSourceFactory.class);
 
     private final HikariConfig hikariConfig;
     private final HikariDataSource tenantDataSource;

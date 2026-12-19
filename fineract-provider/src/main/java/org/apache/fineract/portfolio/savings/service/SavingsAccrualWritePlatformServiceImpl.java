@@ -30,10 +30,10 @@ import java.util.NavigableMap;
 import java.util.Set;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.accounting.journalentry.service.JournalEntryWritePlatformService;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.domain.LocalDateInterval;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.jobs.exception.JobExecutionException;
 import org.apache.fineract.organisation.monetary.domain.Money;
@@ -52,10 +52,11 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SavingsAccrualWritePlatformServiceImpl implements SavingsAccrualWritePlatformService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SavingsAccrualWritePlatformServiceImpl.class);
 
     private final SavingsAccountReadPlatformService savingsAccountReadPlatformService;
     private final SavingsAccountAssembler savingsAccountAssembler;

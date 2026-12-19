@@ -19,7 +19,7 @@
 package org.apache.fineract.cob.listener;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.jspecify.annotations.NonNull;
 import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.listener.StepExecutionListener;
@@ -35,9 +35,10 @@ import org.springframework.batch.infrastructure.repeat.RepeatStatus;
  * {@link org.springframework.batch.core.job.SimpleStepHandler}, which persists the job execution context after every
  * sub-step and causes lock contention on {@code BATCH_JOB_EXECUTION_CONTEXT} during remote partitioning.
  */
-@Slf4j
 @RequiredArgsConstructor
 public class CobWorkerStepListener implements StepExecutionListener {
+
+    private static final SafeLogger log = SafeLogger.getLogger(CobWorkerStepListener.class);
 
     private final Tasklet initialisationTasklet;
 

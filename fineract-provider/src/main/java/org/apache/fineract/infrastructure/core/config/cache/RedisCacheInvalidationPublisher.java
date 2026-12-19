@@ -21,16 +21,17 @@ package org.apache.fineract.infrastructure.core.config.cache;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-@Slf4j
 @RequiredArgsConstructor
 public class RedisCacheInvalidationPublisher {
+
+    private static final SafeLogger log = SafeLogger.getLogger(RedisCacheInvalidationPublisher.class);
 
     private final StringRedisTemplate redisTemplate;
     private final String channelPrefix;

@@ -27,18 +27,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.math3.stat.StatUtils;
 import org.apache.fineract.infrastructure.core.diagnostics.performance.sampling.core.SamplingData;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
 public class SamplingDataPrinter {
 
-    @SuppressFBWarnings({ "SLF4J_FORMAT_SHOULD_BE_CONST" })
+    private static final SafeLogger log = SafeLogger.getLogger(SamplingDataPrinter.class);
+
     public void print(Map<Class<?>, SamplingData> data) {
         if (log.isInfoEnabled()) {
             if (MapUtils.isNotEmpty(data)) {

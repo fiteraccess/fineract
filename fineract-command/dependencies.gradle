@@ -28,6 +28,7 @@ dependencies {
             'com.google.guava:guava',
 
             'org.apache.commons:commons-lang3',
+            'org.apache.commons:commons-text',
 
             'org.mapstruct:mapstruct',
             )

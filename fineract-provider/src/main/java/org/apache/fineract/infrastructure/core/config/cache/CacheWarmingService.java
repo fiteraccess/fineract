@@ -20,10 +20,10 @@ package org.apache.fineract.infrastructure.core.config.cache;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.businessdate.service.BusinessDateReadPlatformService;
 import org.apache.fineract.infrastructure.cache.service.RuntimeDelegatingCacheManager;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
 import org.apache.fineract.organisation.monetary.service.CurrencyReadPlatformService;
@@ -42,9 +42,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 @Component
-@Slf4j
 @RequiredArgsConstructor
 public class CacheWarmingService implements ApplicationListener<ApplicationReadyEvent> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(CacheWarmingService.class);
 
     private final TenantDetailsService tenantDetailsService;
     private final BusinessDateReadPlatformService businessDateReadPlatformService;

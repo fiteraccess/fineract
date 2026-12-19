@@ -24,9 +24,9 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.domain.FineractContext;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.jobs.exception.JobExecutionException;
 import org.apache.fineract.portfolio.savings.data.synapse.OutboxEntry;
@@ -45,8 +45,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  * For each registered {@link SynapseTaskHandler}, claims a page of PENDING rows and dispatches them through the
  * handler, respecting the circuit breaker state.
  */
-@Slf4j
 public class SynapseOutboxTasklet implements Tasklet {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseOutboxTasklet.class);
 
     private final SynapseOutboxRepository outboxRepository;
     private final List<SynapseTaskHandler> handlers;

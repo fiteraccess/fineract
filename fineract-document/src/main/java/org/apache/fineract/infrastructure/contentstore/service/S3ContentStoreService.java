@@ -22,7 +22,6 @@ import static java.util.Objects.requireNonNull;
 
 import java.io.InputStream;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.contentstore.data.ContentStoreType;
 import org.apache.fineract.infrastructure.contentstore.detector.ContentDetectorManager;
 import org.apache.fineract.infrastructure.contentstore.exception.ContentPolicyException;
@@ -34,6 +33,7 @@ import org.apache.fineract.infrastructure.contentstore.policy.DefaultPostUploadC
 import org.apache.fineract.infrastructure.contentstore.policy.DefaultPreUploadContentPolicy;
 import org.apache.fineract.infrastructure.contentstore.util.ContentPathSanitizer;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -42,11 +42,12 @@ import software.amazon.awssdk.http.ContentStreamProvider;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 
-@Slf4j
 @RequiredArgsConstructor
 @Service
 @ConditionalOnProperty(name = "fineract.content.s3.enabled", havingValue = "true")
 public class S3ContentStoreService implements ContentStoreService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(S3ContentStoreService.class);
 
     private final S3Client s3Client;
     private final ContentPathSanitizer pathSanitizer;

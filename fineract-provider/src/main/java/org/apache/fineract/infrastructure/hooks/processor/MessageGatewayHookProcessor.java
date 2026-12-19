@@ -28,9 +28,9 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractContext;
 import org.apache.fineract.infrastructure.core.exception.GeneralPlatformDomainRuleException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.hooks.domain.Hook;
 import org.apache.fineract.infrastructure.hooks.domain.HookConfiguration;
 import org.apache.fineract.infrastructure.sms.domain.SmsMessage;
@@ -45,9 +45,10 @@ import org.apache.fineract.template.service.TemplateMergeService;
 import org.springframework.stereotype.Service;
 
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class MessageGatewayHookProcessor implements HookProcessor {
+
+    private static final SafeLogger log = SafeLogger.getLogger(MessageGatewayHookProcessor.class);
 
     private final ClientRepositoryWrapper clientRepository;
     private final TemplateDomainService templateDomainService;

@@ -22,12 +22,13 @@ import jakarta.ws.rs.core.MultivaluedMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.security.exception.InputValidationException;
 import org.apache.fineract.infrastructure.security.service.InputValidator;
 
-@Slf4j
 public abstract class AbstractReportingProcessService implements ReportingProcessService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(AbstractReportingProcessService.class);
 
     private static final String NUMERIC_FORMAT_TYPE = "number";
     private static final String DATE_FORMAT_TYPE = "date";

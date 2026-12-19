@@ -83,12 +83,12 @@ class AppUserRetrieveUserHierarchyTest {
         when(context.authenticatedUser()).thenReturn(caller);
 
         target = mock(AppUser.class);
-        when(appUserRepository.findById(USER_ID)).thenReturn(Optional.of(target));
     }
 
     @Test
     void retrieveUserOutsideCallerHierarchyIsNotFound() {
-        givenTargetOfficeHierarchy(".2.");
+        // The office hierarchy and deleted filters are part of the query: a user outside ".7." is simply not found.
+        when(appUserRepository.findByIdAndDeletedFalseAndOffice_HierarchyStartingWith(USER_ID, ".7.")).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> underTest.retrieveUser(USER_ID));
 
@@ -97,7 +97,9 @@ class AppUserRetrieveUserHierarchyTest {
 
     @Test
     void retrieveUserInCallerHierarchyLoadsStaffFromAnyOffice() {
-        final Office targetOffice = givenTargetOfficeHierarchy(".7.568.");
+        when(appUserRepository.findByIdAndDeletedFalseAndOffice_HierarchyStartingWith(USER_ID, ".7.")).thenReturn(Optional.of(target));
+        final Office targetOffice = mock(Office.class);
+        when(target.getOffice()).thenReturn(targetOffice);
         when(targetOffice.getId()).thenReturn(568L);
         when(target.getId()).thenReturn(USER_ID);
         when(target.getRoles()).thenReturn(Set.of());
@@ -113,12 +115,5 @@ class AppUserRetrieveUserHierarchyTest {
         final ArgumentCaptor<String> sql = ArgumentCaptor.forClass(String.class);
         verify(jdbcTemplate).query(sql.capture(), any(RowMapper.class), eq(STAFF_ID));
         assertFalse(sql.getValue().contains("hierarchy"));
-    }
-
-    private Office givenTargetOfficeHierarchy(final String hierarchy) {
-        final Office office = mock(Office.class);
-        when(office.getHierarchy()).thenReturn(hierarchy);
-        when(target.getOffice()).thenReturn(office);
-        return office;
     }
 }
