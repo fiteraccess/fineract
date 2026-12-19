@@ -19,7 +19,6 @@
 package org.apache.fineract.integrationtests.client.feign.tests;
 
 import static org.apache.fineract.client.feign.util.FeignCalls.fail;
-import static org.apache.fineract.client.feign.util.FeignCalls.ok;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
