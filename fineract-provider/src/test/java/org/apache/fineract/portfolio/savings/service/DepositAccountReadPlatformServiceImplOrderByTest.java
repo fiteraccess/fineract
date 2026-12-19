@@ -21,7 +21,9 @@ package org.apache.fineract.portfolio.savings.service;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -72,6 +74,7 @@ class DepositAccountReadPlatformServiceImplOrderByTest {
         final PaginationParameters parameters = PaginationParameters.builder().orderBy("sa.id; delete").build();
 
         assertThrows(PlatformApiDataValidationException.class, () -> service.retrieveAll(DepositAccountType.FIXED_DEPOSIT, parameters));
+        verify(paginationParametersDataValidator).validateParameterValues(eq(parameters), anySet(), anyString());
         verify(jdbcTemplate, never()).query(anyString(), any(RowMapper.class), any(Object[].class));
     }
 }
