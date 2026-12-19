@@ -21,16 +21,17 @@ package org.apache.fineract.organisation.monetary.domain;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.concurrent.ConcurrentHashMap;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 
 /**
  * Pure utility class for monetary calculations and rounding operations. This class does not depend on Spring components
  * or configuration services. All rounding modes are initialized at startup and cached per tenant.
  */
-@Slf4j
 public final class MoneyHelper {
+
+    private static final SafeLogger log = SafeLogger.getLogger(MoneyHelper.class);
 
     public static final int PRECISION = 19;
 

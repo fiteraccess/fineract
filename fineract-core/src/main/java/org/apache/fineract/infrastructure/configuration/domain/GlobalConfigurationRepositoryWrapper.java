@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.infrastructure.configuration.domain;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.configuration.exception.GlobalConfigurationPropertyNotFoundException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -31,8 +31,9 @@ import org.springframework.stereotype.Service;
  * </p>
  */
 @Service
-@Slf4j
 public class GlobalConfigurationRepositoryWrapper {
+
+    private static final SafeLogger log = SafeLogger.getLogger(GlobalConfigurationRepositoryWrapper.class);
 
     private final GlobalConfigurationRepository repository;
 

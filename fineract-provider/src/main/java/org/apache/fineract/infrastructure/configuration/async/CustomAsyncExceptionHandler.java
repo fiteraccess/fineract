@@ -19,11 +19,12 @@
 package org.apache.fineract.infrastructure.configuration.async;
 
 import java.lang.reflect.Method;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 
-@Slf4j
 public class CustomAsyncExceptionHandler implements AsyncUncaughtExceptionHandler {
+
+    private static final SafeLogger log = SafeLogger.getLogger(CustomAsyncExceptionHandler.class);
 
     @Override
     public void handleUncaughtException(Throwable throwable, Method method, Object... obj) {

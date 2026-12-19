@@ -2926,7 +2926,8 @@ class ProjectedAmortizationScheduleCalculatorTest {
             assertTrue(message.contains(detail), () -> "the warning reports '" + detail + "': " + message);
         }
         assertNotNull(warnings.getFirst().getThrowableProxy(), "with the exception that caused it");
-        assertEquals("IRR did not converge", warnings.getFirst().getThrowableProxy().getMessage(), "which says why the solve failed");
+        assertTrue(warnings.getFirst().getThrowableProxy().getMessage().contains("IRR did not converge"),
+                "which says why the solve failed");
     }
 
 }

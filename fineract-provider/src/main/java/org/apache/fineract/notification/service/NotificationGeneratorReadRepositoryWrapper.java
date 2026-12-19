@@ -27,6 +27,4 @@ public interface NotificationGeneratorReadRepositoryWrapper {
 
     List<Notification> fetchAllNotifications();
 
-    void delete(Long id);
-
 }

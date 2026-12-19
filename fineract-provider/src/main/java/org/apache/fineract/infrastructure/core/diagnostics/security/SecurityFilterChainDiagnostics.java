@@ -22,8 +22,8 @@ import static java.lang.System.lineSeparator;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.boot.FineractProfiles;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.web.DefaultSecurityFilterChain;
@@ -32,9 +32,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Profile(FineractProfiles.DIAGNOSTICS)
-@Slf4j
 @RequiredArgsConstructor
 public class SecurityFilterChainDiagnostics implements InitializingBean {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SecurityFilterChainDiagnostics.class);
 
     private final List<SecurityFilterChain> filterChains;
 

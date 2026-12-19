@@ -25,8 +25,6 @@ public interface RepaymentWithPostDatedChecksReadPlatformService {
 
     List<PostDatedChecksData> getPostDatedChecks(Long id);
 
-    PostDatedChecksData getPostDatedCheck(Long id);
-
     PostDatedChecksData getPostDatedCheckByInstallmentId(Integer id, Long loanId);
 
 }

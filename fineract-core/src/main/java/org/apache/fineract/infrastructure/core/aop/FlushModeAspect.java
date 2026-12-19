@@ -21,13 +21,12 @@ package org.apache.fineract.infrastructure.core.aop;
 import jakarta.persistence.FlushModeType;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.core.annotation.WithFlushMode;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.persistence.FlushModeHandler;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -46,7 +45,7 @@ import org.springframework.util.ClassUtils;
 @RequiredArgsConstructor
 public class FlushModeAspect {
 
-    private static final Logger logger = LoggerFactory.getLogger(FlushModeAspect.class);
+    private static final SafeLogger logger = SafeLogger.getLogger(FlushModeAspect.class);
     private final FlushModeHandler flushModeHandler;
 
     @Around("@within(withFlushMode) || @annotation(withFlushMode)")

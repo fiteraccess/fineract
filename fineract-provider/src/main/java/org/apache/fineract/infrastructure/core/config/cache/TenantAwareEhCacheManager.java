@@ -24,8 +24,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import javax.cache.configuration.Configuration;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -40,8 +40,9 @@ import org.springframework.cache.support.NoOpCache;
  *
  * This provides the same tenant isolation behavior as {@link TenantAwareRedisCacheManager} but for EhCache.
  */
-@Slf4j
 public class TenantAwareEhCacheManager implements CacheManager {
+
+    private static final SafeLogger log = SafeLogger.getLogger(TenantAwareEhCacheManager.class);
 
     private static final String DEFAULT_TENANT = "sys";
     private static final String SEPARATOR = "__";

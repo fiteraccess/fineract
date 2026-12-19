@@ -67,7 +67,7 @@ class ContentS3ConfigTest {
     @Test
     void testContentS3Client_WithCredentialsAndNoEndpoint() {
 
-        String accessKey = "test-access-key";
+        String accessKey = UUID.randomUUID().toString();
         String secretKey = UUID.randomUUID().toString();
         String region = "us-east-1";
 
@@ -108,7 +108,7 @@ class ContentS3ConfigTest {
     @Test
     void testContentS3Client_WithCredentialsAndEndpoint() {
 
-        String accessKey = "test-access-key";
+        String accessKey = UUID.randomUUID().toString();
         String secretKey = UUID.randomUUID().toString();
         String region = "eu-west-1";
         String endpoint = "http://localhost:4566";
@@ -154,7 +154,7 @@ class ContentS3ConfigTest {
     @Test
     void testContentS3Client_WithEmptyEndpoint() {
 
-        String accessKey = "test-access-key";
+        String accessKey = UUID.randomUUID().toString();
         String secretKey = UUID.randomUUID().toString();
         String region = "ca-central-1";
         String endpoint = "";
@@ -178,7 +178,7 @@ class ContentS3ConfigTest {
 
     @Test
     void testContentS3Client_WithOnlyAccessKey() {
-        String accessKey = "test-access-key";
+        String accessKey = UUID.randomUUID().toString();
         String region = "sa-east-1";
 
         when(s3Properties.getAccessKey()).thenReturn(accessKey);

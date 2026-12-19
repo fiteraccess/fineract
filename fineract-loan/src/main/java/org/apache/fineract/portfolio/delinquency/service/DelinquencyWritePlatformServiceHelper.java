@@ -26,7 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.DateUtils;
 import org.apache.fineract.infrastructure.event.business.domain.loan.LoanDelinquencyRangeChangeBusinessEvent;
 import org.apache.fineract.infrastructure.event.business.service.BusinessEventNotifierService;
@@ -44,8 +44,9 @@ import org.springframework.stereotype.Component;
 
 @RequiredArgsConstructor
 @Component
-@Slf4j
 public class DelinquencyWritePlatformServiceHelper {
+
+    private static final SafeLogger log = SafeLogger.getLogger(DelinquencyWritePlatformServiceHelper.class);
 
     private final BusinessEventNotifierService businessEventNotifierService;
     private final LoanDelinquencyTagHistoryRepository loanDelinquencyTagRepository;

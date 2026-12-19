@@ -34,9 +34,8 @@ import org.apache.fineract.commands.exception.RollbackTransactionNotApprovedExce
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;
 import org.apache.fineract.infrastructure.core.domain.FineractRequestContextHolder;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.mockito.Mockito;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -44,7 +43,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 public class CommandServiceStepDefinitions implements En {
 
-    private static final Logger log = LoggerFactory.getLogger(CommandServiceStepDefinitions.class);
+    private static final SafeLogger log = SafeLogger.getLogger(CommandServiceStepDefinitions.class);
 
     @Autowired
     private CommandProcessingService processAndLogCommandService;

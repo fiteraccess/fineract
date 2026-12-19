@@ -20,15 +20,16 @@ package org.apache.fineract.infrastructure.contentstore.util;
 
 import java.nio.file.Path;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @RequiredArgsConstructor
 @Component
 public class DefaultContentPathSanitizer implements ContentPathSanitizer {
+
+    private static final SafeLogger log = SafeLogger.getLogger(DefaultContentPathSanitizer.class);
 
     private final FineractProperties properties;
 

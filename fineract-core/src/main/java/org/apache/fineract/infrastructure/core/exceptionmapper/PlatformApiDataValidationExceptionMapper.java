@@ -23,10 +23,10 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.data.ApiGlobalErrorResponse;
 import org.apache.fineract.infrastructure.core.exception.ErrorHandler;
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -40,9 +40,10 @@ import org.springframework.stereotype.Component;
 @Provider
 @Component
 @Scope("singleton")
-@Slf4j
 public class PlatformApiDataValidationExceptionMapper
         implements FineractExceptionMapper, ExceptionMapper<PlatformApiDataValidationException> {
+
+    private static final SafeLogger log = SafeLogger.getLogger(PlatformApiDataValidationExceptionMapper.class);
 
     @Override
     public Response toResponse(final PlatformApiDataValidationException exception) {

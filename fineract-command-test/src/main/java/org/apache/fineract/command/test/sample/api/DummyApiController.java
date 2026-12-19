@@ -52,7 +52,7 @@ class DummyApiController {
         var command = new DummyCommand();
         command.setPayload(request);
 
-        log.info("Tenant ID (unused): {}", tenantId);
+        log.info("Tenant ID header present (unused): {}", tenantId != null);
 
         Supplier<DummyResponse> result = pipeline.dispatch(command);
 
@@ -66,7 +66,7 @@ class DummyApiController {
         var command = new DummyCommand();
         command.setPayload(request);
 
-        log.info("Tenant ID (unused): {}", tenantId);
+        log.info("Tenant ID header present (unused): {}", tenantId != null);
 
         Supplier<DummyResponse> result = pipeline.dispatch(command);
 

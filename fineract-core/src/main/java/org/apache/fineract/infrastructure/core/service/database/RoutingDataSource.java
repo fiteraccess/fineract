@@ -23,8 +23,8 @@ import com.zaxxer.hikari.HikariPoolMXBean;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javax.sql.DataSource;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -45,8 +45,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  */
 @Service(value = "dataSource")
 @Primary
-@Slf4j
 public class RoutingDataSource extends AbstractDataSource {
+
+    private static final SafeLogger log = SafeLogger.getLogger(RoutingDataSource.class);
 
     @Autowired
     private RoutingDataSourceServiceFactory dataSourceServiceFactory;

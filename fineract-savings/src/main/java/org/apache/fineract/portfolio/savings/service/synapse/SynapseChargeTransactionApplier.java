@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccount;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountCharge;
@@ -34,9 +34,10 @@ import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransactionSum
 /**
  * Replays charge posting transactions from Synapse. Handles deduplication and entity construction.
  */
-@Slf4j
 @RequiredArgsConstructor
 public class SynapseChargeTransactionApplier {
+
+    private static final SafeLogger log = SafeLogger.getLogger(SynapseChargeTransactionApplier.class);
 
     private final SavingsAccountTransactionRepository transactionRepository;
     private final SavingsAccountTransactionSummaryWrapper summaryWrapper;

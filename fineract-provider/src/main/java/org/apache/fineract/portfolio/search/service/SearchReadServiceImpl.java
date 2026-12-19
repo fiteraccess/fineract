@@ -372,19 +372,27 @@ public class SearchReadServiceImpl implements SearchReadService {
                 String.join(", ", SearchConstants.SearchLoanDate.getAllValues()));
     }
 
+    /**
+     * Maps the requested comparison to a fixed SQL operator. The operator is appended to the query text, so only these
+     * constants are returned, never the request value itself. A blank, optional condition is not used in the query.
+     */
     private static String validateSearchCondition(final String condition, final String parameterName, final boolean required) {
         if (StringUtils.isBlank(condition)) {
             if (required) {
                 throw invalidSearchParameter(parameterName, condition, VALID_SEARCH_CONDITIONS);
             }
-            return condition;
+            return null;
         }
         final String trimmedCondition = condition.trim();
         if (CONDITION_BETWEEN.equalsIgnoreCase(trimmedCondition)) {
             return CONDITION_BETWEEN;
         }
         return switch (trimmedCondition) {
-            case "=", ">", ">=", "<", "<=" -> trimmedCondition;
+            case "=" -> "=";
+            case ">" -> ">";
+            case ">=" -> ">=";
+            case "<" -> "<";
+            case "<=" -> "<=";
             default -> throw invalidSearchParameter(parameterName, condition, VALID_SEARCH_CONDITIONS);
         };
     }

@@ -20,8 +20,8 @@ package org.apache.fineract.infrastructure.configuration.service;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.DependsOn;
@@ -32,10 +32,11 @@ import org.springframework.stereotype.Service;
  * is fully started to ensure all database migrations and tenant configurations are complete.
  */
 @Service
-@Slf4j
 @RequiredArgsConstructor
 @DependsOn({ "tenantDetailsService", "moneyHelperInitializationService", "tenantDatabaseUpgradeService" })
 public class MoneyHelperStartupInitializationService implements InitializingBean {
+
+    private static final SafeLogger log = SafeLogger.getLogger(MoneyHelperStartupInitializationService.class);
 
     private final TenantDetailsService tenantDetailsService;
     private final MoneyHelperInitializationService moneyHelperInitializationService;

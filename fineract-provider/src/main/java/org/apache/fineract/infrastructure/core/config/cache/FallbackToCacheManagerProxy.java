@@ -22,7 +22,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.support.NoOpCache;
@@ -31,8 +31,9 @@ import org.springframework.cache.support.NoOpCache;
  * Wraps a Redis cache manager and catches connection errors, degrading gracefully to no-cache (cache miss) instead of
  * propagating exceptions. This ensures Redis unavailability never crashes the application.
  */
-@Slf4j
 public class FallbackToCacheManagerProxy implements CacheManager {
+
+    private static final SafeLogger log = SafeLogger.getLogger(FallbackToCacheManagerProxy.class);
 
     private final CacheManager delegate;
     private final ConcurrentHashMap.KeySetView<String, Boolean> knownCacheNames = ConcurrentHashMap.newKeySet();

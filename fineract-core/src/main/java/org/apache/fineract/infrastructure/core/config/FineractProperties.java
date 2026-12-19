@@ -29,8 +29,8 @@ import java.util.List;
 import java.util.Map;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.security.domain.OidcFederationType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -270,8 +270,9 @@ public class FineractProperties {
 
     @Getter
     @Setter
-    @Slf4j
     public static class KafkaProperties {
+
+        private static final SafeLogger log = SafeLogger.getLogger(KafkaProperties.class);
 
         private String extraPropertiesKeyValueSeparator;
         private String extraPropertiesSeparator;
@@ -579,12 +580,15 @@ public class FineractProperties {
         @Setter
         public static class FineractSecurityOidcFederationProperties {
 
+            /** Name of the standard OIDC claim that carries the login name. A claim name, not a credential. */
+            private static final String DEFAULT_IDENTITY_CLAIM = "preferred_username";
+
             private boolean enabled;
             // JWT claim name used to resolve the Fineract tenant ID.
             // Falls back to HTTP header / query param if absent.
             private String tenantClaimName = "fineract_tenant";
             // Claim used as the Fineract username. Common values: preferred_username, email, sub.
-            private String usernameClaim = "preferred_username";
+            private String usernameClaim = DEFAULT_IDENTITY_CLAIM;
             // When true, creates a Fineract AppUser on first successful OIDC login.
             private boolean autoCreateUser = false;
             // Comma-separated role names assigned to auto-created users.

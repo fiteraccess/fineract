@@ -23,10 +23,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 
-@Slf4j
 public class InMemorySamplingService extends AbstractSamplingService {
+
+    private static final SafeLogger log = SafeLogger.getLogger(InMemorySamplingService.class);
 
     private final Map<String, List<Duration>> timings = new ConcurrentHashMap<>();
 

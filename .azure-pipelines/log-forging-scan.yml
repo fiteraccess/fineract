@@ -1,0 +1,41 @@
+# Azure DevOps equivalent of .github/workflows/log-forging-scan.yml
+# Fails a pull request that logs untrusted data without neutralisation (CWE-117).
+
+# GitHub: on: pull_request
+trigger: none
+
+pr:
+  branches:
+    include:
+      - '*'
+
+jobs:
+  - job: log_forging_scan
+    displayName: 'Log forging scan'
+    timeoutInMinutes: 90
+    pool:
+      vmImage: 'ubuntu-24.04'
+
+    steps:
+      - checkout: self
+        # the build derives its version from git tags (build.gradle)
+        fetchDepth: 0
+        fetchTags: true
+
+      - task: JavaToolInstaller@0
+        displayName: 'Set up JDK 25'
+        inputs:
+          versionSpec: '25'
+          jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
+
+      - task: Cache@2
+        displayName: 'Cache Gradle dependencies'
+        inputs:
+          key: 'gradle | "$(Agent.OS)" | **/*.gradle*, **/gradle-wrapper.properties'
+          restoreKeys: |
+            gradle | "$(Agent.OS)"
+          path: '$(HOME)/.gradle'
+
+      - bash: .github/codeql/run-log-forging-scan.sh
+        displayName: 'Scan for log forging'

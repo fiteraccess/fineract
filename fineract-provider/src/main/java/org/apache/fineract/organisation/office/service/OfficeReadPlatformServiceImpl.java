@@ -24,6 +24,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.apache.fineract.infrastructure.core.domain.JdbcSupport;
@@ -58,6 +59,11 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
 
     private final OfficeRepository officeRepository;
     private final OfficeDataMapper officeDataMapper;
+    /**
+     * Columns the office list can be sorted by. This is the same list the {@code office-order-by-strict} input
+     * validation pattern accepts. The SQL uses these constants, never the request value.
+     */
+    private static final List<String> ORDER_BY_COLUMNS = List.of("id", "name", "nameDecorated", "externalId", "hierarchy", "openingDate");
     private static final String nameDecoratedBaseOnHierarchy = "concat(substring('........................................', 1, ((LENGTH(o.hierarchy) - LENGTH(REPLACE(o.hierarchy, '.', '')) - 1) * 4)), o.name)";
 
     private static final class OfficeMapper implements RowMapper<OfficeData> {
@@ -164,13 +170,13 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
             if (searchParameters.hasOrderBy()) {
                 String orderBy = searchParameters.getOrderBy();
                 this.inputValidator.validate("office-order-by", orderBy);
-                sqlBuilder.append("order by ").append(orderBy);
+                sqlBuilder.append("order by ").append(orderByColumn(orderBy));
                 if (searchParameters.hasSortOrder()) {
                     String sortOrder = searchParameters.getSortOrder();
                     if (!"ASC".equalsIgnoreCase(sortOrder) && !"DESC".equalsIgnoreCase(sortOrder)) {
                         throw new InputValidationException(String.format("invalid sortOrder value '%s'", sortOrder));
                     }
-                    sqlBuilder.append(' ').append(sortOrder);
+                    sqlBuilder.append(' ').append("ASC".equalsIgnoreCase(sortOrder) ? "ASC" : "DESC");
                 }
             } else {
                 sqlBuilder.append("order by o.hierarchy");
@@ -178,6 +184,11 @@ public class OfficeReadPlatformServiceImpl implements OfficeReadPlatformService 
         }
 
         return this.jdbcTemplate.query(sqlBuilder.toString(), rm, new Object[] { hierarchySearchString }); // NOSONAR
+    }
+
+    private static String orderByColumn(final String orderBy) {
+        return ORDER_BY_COLUMNS.stream().filter(column -> column.equals(orderBy)).findFirst().orElseThrow(
+                () -> new InputValidationException("invalid input for profile 'office-order-by': does not match any permitted pattern"));
     }
 
     @Override

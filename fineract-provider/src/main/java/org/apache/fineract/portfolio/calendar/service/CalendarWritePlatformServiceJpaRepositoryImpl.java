@@ -305,31 +305,4 @@ public class CalendarWritePlatformServiceJpaRepositoryImpl implements CalendarWr
                 .build();
     }
 
-    @Override
-    public CommandProcessingResult createCalendarInstance(final Long calendarId, final Long entityId, final Integer entityTypeId) {
-        final Calendar calendarForUpdate = this.calendarRepository.findById(calendarId)
-                .orElseThrow(() -> new CalendarNotFoundException(calendarId));
-
-        final CalendarInstance newCalendarInstance = new CalendarInstance(calendarForUpdate, entityId, entityTypeId);
-        this.calendarInstanceRepository.save(newCalendarInstance);
-
-        return new CommandProcessingResultBuilder() //
-                .withCommandId(null) //
-                .withEntityId(calendarForUpdate.getId()) //
-                .build();
-    }
-
-    @Override
-    public CommandProcessingResult updateCalendarInstance(final Long calendarId, final Long entityId, final Integer entityTypeId) {
-        final Calendar calendarForUpdate = this.calendarRepository.findById(calendarId)
-                .orElseThrow(() -> new CalendarNotFoundException(calendarId));
-
-        final CalendarInstance calendarInstanceForUpdate = this.calendarInstanceRepository
-                .findByCalendarIdAndEntityIdAndEntityTypeId(calendarId, entityId, entityTypeId);
-        this.calendarInstanceRepository.saveAndFlush(calendarInstanceForUpdate);
-        return new CommandProcessingResultBuilder() //
-                .withCommandId(null) //
-                .withEntityId(calendarForUpdate.getId()) //
-                .build();
-    }
 }

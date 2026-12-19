@@ -23,13 +23,13 @@ import static org.apache.fineract.portfolio.loanorigination.api.LoanOriginatorAp
 import static org.apache.fineract.portfolio.loanorigination.api.LoanOriginatorApiConstants.ORIGINATOR_TYPE_CODE_NAME;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.codes.domain.CodeValueRepositoryWrapper;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationProperty;
 import org.apache.fineract.infrastructure.configuration.domain.GlobalConfigurationRepositoryWrapper;
 import org.apache.fineract.infrastructure.configuration.exception.GlobalConfigurationPropertyNotFoundException;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.portfolio.loanorigination.data.LoanApplicationOriginatorData;
 import org.apache.fineract.portfolio.loanorigination.domain.LoanOriginator;
 import org.apache.fineract.portfolio.loanorigination.domain.LoanOriginatorRepository;
@@ -40,10 +40,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class LoanOriginatorHelper {
+
+    private static final SafeLogger log = SafeLogger.getLogger(LoanOriginatorHelper.class);
 
     private final LoanOriginatorRepository loanOriginatorRepository;
     private final GlobalConfigurationRepositoryWrapper globalConfigurationRepository;

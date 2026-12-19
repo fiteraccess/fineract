@@ -19,6 +19,7 @@
 package org.apache.fineract.infrastructure.core.service.database;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.MessageFormat;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -68,6 +69,37 @@ public class DatabasePasswordEncryptor implements PasswordEncryptor {
         String encryption = Optional.ofNullable(fineractProperties.getTenant())
                 .map(FineractProperties.FineractTenantProperties::getEncryption).orElse(DEFAULT_ENCRYPTION);
         return EncryptionUtil.decryptFromBase64(encryption, masterPassword, encryptedPassword);
+    }
+
+    /**
+     * Re-encrypts a stored password written in the legacy format (see
+     * {@link org.apache.fineract.infrastructure.security.utils.EncryptionUtil}) into the current one, once it is proven
+     * to hold {@code knownPlaintext}.
+     * <p>
+     * The legacy format has no integrity check: a wrong master password or cipher can decrypt to a different value
+     * without any error. The value is therefore converted only when it decrypts to exactly {@code knownPlaintext} - a
+     * password known from configuration - and the result is the encryption of that known value. Only the historical
+     * default cipher ({@value #DEFAULT_ENCRYPTION}) is handled.
+     *
+     * @return the value in the current format; empty when {@code storedPassword} is blank or already current, when
+     *         {@code knownPlaintext} is {@code null}, or when the stored value does not decrypt to it
+     * @throws IllegalArgumentException
+     *             when another legacy cipher is configured, or the value cannot be decrypted at all
+     */
+    public Optional<String> reencryptLegacy(String storedPassword, String knownPlaintext) {
+        // an empty known password is valid: an unset read-only password is stored as the encryption of ""
+        if (storedPassword == null || storedPassword.isBlank() || EncryptionUtil.isCurrentFormat(storedPassword)
+                || knownPlaintext == null) {
+            return Optional.empty();
+        }
+        String encryption = Optional.ofNullable(fineractProperties.getTenant())
+                .map(FineractProperties.FineractTenantProperties::getEncryption).orElse(DEFAULT_ENCRYPTION);
+        if (!DEFAULT_ENCRYPTION.equals(encryption)) {
+            throw new IllegalArgumentException("Automatic re-encryption supports only legacy " + DEFAULT_ENCRYPTION + " values");
+        }
+        boolean proven = MessageDigest.isEqual(decrypt(storedPassword).getBytes(StandardCharsets.UTF_8),
+                knownPlaintext.getBytes(StandardCharsets.UTF_8));
+        return proven ? Optional.of(encrypt(knownPlaintext)) : Optional.empty();
     }
 
     public String getMasterPasswordHash() {

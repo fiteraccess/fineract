@@ -65,8 +65,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
     // Mocked authentication: any credential works, so generate one instead of hard-coding it.
     private static final String CREDENTIAL = UUID.randomUUID().toString();
 
-    private static final String USERS = "users";
-    private static final String USERS_BY_USERNAME = "usersByUsername";
+    private static final String LIST_CACHE = "users";
+    private static final String LOOKUP_CACHE = "usersByUsername";
 
     // Deliberately not a @Configuration: the shared test context scans this package and must not pick it up.
     @EnableCaching
@@ -75,7 +75,7 @@ class LoginAttemptCacheEvictionIntegrationTest {
 
         @Bean
         CacheManager cacheManager() {
-            return new ConcurrentMapCacheManager(USERS, USERS_BY_USERNAME);
+            return new ConcurrentMapCacheManager(LIST_CACHE, LOOKUP_CACHE);
         }
 
         @Bean
@@ -105,8 +105,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
         ThreadLocalContextUtil
                 .setTenant(FineractPlatformTenant.builder().id(1L).tenantIdentifier("default").name("default").timezoneId("UTC").build());
         reset(configurationDomainService, appUserRepository);
-        cacheManager.getCache(USERS).put("office", "cached user list");
-        cacheManager.getCache(USERS_BY_USERNAME).put("default-mifosubu", "cached user");
+        cacheManager.getCache(LIST_CACHE).put("office", "cached user list");
+        cacheManager.getCache(LOOKUP_CACHE).put("default-mifosubu", "cached user");
     }
 
     @AfterEach
@@ -132,8 +132,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
                 new BadCredentialsException("bad")));
 
         assertEquals(1, user.getFailedLoginAttempts());
-        assertNull(cacheManager.getCache(USERS).get("office"));
-        assertNull(cacheManager.getCache(USERS_BY_USERNAME).get("default-mifosubu"));
+        assertNull(cacheManager.getCache(LIST_CACHE).get("office"));
+        assertNull(cacheManager.getCache(LOOKUP_CACHE).get("default-mifosubu"));
     }
 
     @Test
@@ -146,8 +146,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
                 new AuthenticationSuccessEvent(new UsernamePasswordAuthenticationToken(user, CREDENTIAL, user.getAuthorities())));
 
         assertEquals(0, user.getFailedLoginAttempts());
-        assertNull(cacheManager.getCache(USERS).get("office"));
-        assertNull(cacheManager.getCache(USERS_BY_USERNAME).get("default-mifosubu"));
+        assertNull(cacheManager.getCache(LIST_CACHE).get("office"));
+        assertNull(cacheManager.getCache(LOOKUP_CACHE).get("default-mifosubu"));
     }
 
     @Test
@@ -157,8 +157,8 @@ class LoginAttemptCacheEvictionIntegrationTest {
         publisher.publishEvent(new AuthenticationFailureBadCredentialsEvent(new UsernamePasswordAuthenticationToken("mifos", CREDENTIAL),
                 new BadCredentialsException("bad")));
 
-        assertNotNull(cacheManager.getCache(USERS).get("office"));
-        assertNotNull(cacheManager.getCache(USERS_BY_USERNAME).get("default-mifosubu"));
+        assertNotNull(cacheManager.getCache(LIST_CACHE).get("office"));
+        assertNotNull(cacheManager.getCache(LOOKUP_CACHE).get("default-mifosubu"));
     }
 
     private static AppUser user(final String username) {

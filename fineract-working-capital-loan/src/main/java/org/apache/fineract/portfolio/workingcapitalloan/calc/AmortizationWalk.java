@@ -26,7 +26,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import lombok.extern.slf4j.Slf4j;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.MathUtil;
 import org.apache.fineract.organisation.monetary.data.CurrencyData;
 import org.apache.fineract.portfolio.workingcapitalloan.calc.ProjectedAmortizationScheduleModel.RateChange;
@@ -60,8 +60,9 @@ import org.apache.fineract.portfolio.workingcapitalloanproduct.domain.WorkingCap
  * shadow. When the high-precision total reaches the discount fee, the normalized total is the discount fee - which is
  * what lets the deferred fee balance close on nothing instead of a stray cent.
  */
-@Slf4j
 final class AmortizationWalk {
+
+    private static final SafeLogger log = SafeLogger.getLogger(AmortizationWalk.class);
 
     private final WorkingCapitalAmortizationType amortizationType;
     private final BigDecimal flatRatio;

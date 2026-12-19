@@ -70,10 +70,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.gcm.GcmConstants;
 import org.apache.fineract.infrastructure.gcm.exception.InvalidRequestException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Helper class to send messages to the GCM service using an API Key.
@@ -90,7 +89,7 @@ public class Sender {
     protected static final int MAX_BACKOFF_DELAY = 1024000;
 
     private static final SecureRandom random = new SecureRandom();
-    protected static final Logger LOG = LoggerFactory.getLogger(Sender.class);
+    protected static final SafeLogger LOG = SafeLogger.getLogger(Sender.class);
 
     private final String key;
 

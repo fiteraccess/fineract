@@ -313,7 +313,7 @@ public class InterestRateChart extends AbstractPersistableCustom<Long> {
         return null;
     }
 
-    private boolean removeChartSlab(InterestRateChartSlab chartSlab) {
+    public boolean removeChartSlab(InterestRateChartSlab chartSlab) {
         final Set<InterestRateChartSlab> chartSlabs = setOfChartSlabs();
         return chartSlabs.remove(chartSlab);
     }

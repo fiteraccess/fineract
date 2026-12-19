@@ -116,7 +116,6 @@ public class InterestPauseWritePlatformServiceImpl implements InterestPauseWrite
                 .orElseThrow(() -> new GeneralPlatformDomainRuleException("error.msg.variation.not.found",
                         "Variation not found for the given loan ID"));
 
-        loanTermVariationsRepository.delete(variation);
         loan.getLoanTermVariations().remove(variation);
 
         loanScheduleService.regenerateScheduleWithReprocessingTransactions(loan,

@@ -35,10 +35,10 @@ import liquibase.change.custom.CustomTaskChange;
 import liquibase.exception.LiquibaseException;
 import liquibase.integration.spring.SpringLiquibase;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.boot.FineractProfiles;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
+import org.apache.fineract.infrastructure.core.logging.SafeLogger;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.infrastructure.core.service.tenant.TenantDetailsService;
 import org.springframework.beans.factory.InitializingBean;
@@ -51,9 +51,10 @@ import org.springframework.stereotype.Service;
  * A service that picks up on tenants that are configured to auto-update their specific schema on application startup.
  */
 @Service
-@Slf4j
 @RequiredArgsConstructor
 public class TenantDatabaseUpgradeService implements InitializingBean {
+
+    private static final SafeLogger log = SafeLogger.getLogger(TenantDatabaseUpgradeService.class);
 
     public static final String TENANT_STORE_DB_CONTEXT = "tenant_store_db";
     public static final String INITIAL_SWITCH_CONTEXT = "initial_switch";

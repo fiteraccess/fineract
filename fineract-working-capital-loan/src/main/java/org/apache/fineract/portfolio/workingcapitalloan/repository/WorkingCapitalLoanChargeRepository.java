@@ -23,6 +23,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Optional;
 import org.apache.fineract.infrastructure.core.domain.ExternalId;
 import org.apache.fineract.portfolio.workingcapitalloan.data.WorkingCapitalLoanChargeData;
 import org.apache.fineract.portfolio.workingcapitalloan.domain.WorkingCapitalLoanCharge;
@@ -39,6 +40,14 @@ public interface WorkingCapitalLoanChargeRepository
     Long findIdByExternalId(ExternalId externalId);
 
     List<WorkingCapitalLoanCharge> findByLoanIdAndActiveTrueOrderByDueDateAscIdAsc(Long loanId);
+
+    Optional<WorkingCapitalLoanCharge> findByIdAndLoanId(Long id, Long loanId);
+
+    /**
+     * Whether the charge exists on a loan other than {@code loanId}. A charge always has a loan, so when
+     * {@link #findByIdAndLoanId} finds nothing this is the same as asking whether the charge exists at all.
+     */
+    boolean existsByIdAndLoanIdNot(Long id, Long loanId);
 
     @Query("""
             select new org.apache.fineract.portfolio.workingcapitalloan.data.WorkingCapitalLoanChargeData(

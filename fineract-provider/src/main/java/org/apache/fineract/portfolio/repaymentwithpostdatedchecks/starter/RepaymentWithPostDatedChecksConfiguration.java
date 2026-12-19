@@ -42,11 +42,9 @@ public class RepaymentWithPostDatedChecksConfiguration {
 
     @Bean
     @ConditionalOnMissingBean(RepaymentWithPostDatedChecksReadPlatformService.class)
-    public RepaymentWithPostDatedChecksReadPlatformService repaymentWithPostDatedChecksReadPlatformService(
-            PostDatedChecksRepository postDatedChecksRepository, LoanRepository loanRepository,
+    public RepaymentWithPostDatedChecksReadPlatformService repaymentWithPostDatedChecksReadPlatformService(LoanRepository loanRepository,
             LoanRepaymentScheduleInstallmentRepository loanRepaymentScheduleInstallmentRepository) {
-        return new RepaymentWithPostDatedChecksReadPlatformServiceImpl(postDatedChecksRepository, loanRepository,
-                loanRepaymentScheduleInstallmentRepository);
+        return new RepaymentWithPostDatedChecksReadPlatformServiceImpl(loanRepository, loanRepaymentScheduleInstallmentRepository);
     }
 
     @Bean

@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.command.test;
 
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -39,18 +40,23 @@ public abstract class CommandBaseTest {
 
     protected static final Network network = Network.newNetwork();
 
+    // The containers' superuser name, which the MySQL and MariaDB images treat specially. The password is generated
+    // per run; the datasource reads both back from the container.
+    private static final String DATABASE_ADMIN = "root";
+    private static final String DATABASE_SECRET = UUID.randomUUID().toString();
+
     @Container
     protected static final PostgreSQLContainer<?> POSTGRES_CONTAINER = new PostgreSQLContainer<>(DockerImageName.parse("postgres:18.3"))
-            .withNetwork(network).withUsername("root").withPassword("mifos").withDatabaseName("fineract-test");
+            .withNetwork(network).withUsername(DATABASE_ADMIN).withPassword(DATABASE_SECRET).withDatabaseName("fineract-test");
 
     @Container
     protected static final MariaDBContainer<?> MARIADB_CONTAINER = new MariaDBContainer<>(DockerImageName.parse("mariadb:12.2"))
-            .withNetwork(network).withUsername("root").withPassword("mifos").withDatabaseName("fineract-test")
+            .withNetwork(network).withUsername(DATABASE_ADMIN).withPassword(DATABASE_SECRET).withDatabaseName("fineract-test")
             .withCommand("--innodb-snapshot-isolation=OFF").waitingFor(Wait.forListeningPort());
 
     @Container
     protected static final MySQLContainer<?> MYSQL_CONTAINER = new MySQLContainer<>(DockerImageName.parse("mysql:8")).withNetwork(network)
-            .withUsername("root").withPassword("mifos").withDatabaseName("fineract-test");
+            .withUsername(DATABASE_ADMIN).withPassword(DATABASE_SECRET).withDatabaseName("fineract-test");
 
     @DynamicPropertySource
     protected static void configure(DynamicPropertyRegistry registry) {
