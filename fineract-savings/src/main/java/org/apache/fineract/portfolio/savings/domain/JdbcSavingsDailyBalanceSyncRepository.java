@@ -62,8 +62,6 @@ public class JdbcSavingsDailyBalanceSyncRepository implements SavingsDailyBalanc
     // a row that was reversed in the window was skipped altogether, so a date it emptied kept a stale snapshot row.
     //
     // Two statements, one per partial index on last_modified_on_utc (standing rows, reversed rows).
-    // - original_transaction_id IS NULL / is_reversal = false: skip reversal mirror rows. Older data carries mirrors
-    // with is_reversal = false, so both markers are checked.
     private static final String ENQUEUE_TOUCHED_STANDING_SQL = """
             INSERT INTO m_savings_daily_balance_dirty (savings_account_id, balance_date)
             SELECT DISTINCT savings_account_id, transaction_date
@@ -90,11 +88,28 @@ public class JdbcSavingsDailyBalanceSyncRepository implements SavingsDailyBalanc
             ON CONFLICT (savings_account_id, balance_date) DO NOTHING
             """;
 
+    private static final String ENQUEUE_DIRTY_FROM_SQL = """
+            INSERT INTO m_savings_daily_balance_dirty (savings_account_id, balance_date)
+            SELECT CAST(:accountId AS BIGINT), CAST(:fromDate AS DATE)
+            UNION
+            SELECT savings_account_id, transaction_date
+            FROM m_savings_account_transaction
+            WHERE savings_account_id = :accountId
+              AND transaction_date > :fromDate
+              AND is_reversed = false
+              AND is_reversal = false
+            ON CONFLICT (savings_account_id, balance_date)
+            DO UPDATE SET enqueued_at = EXCLUDED.enqueued_at
+            """;
+
     // One statement per batch, so each batch is taken, applied and cleared against a single snapshot of the dirty set.
     // The dirty rows are consumed by the DELETE ... RETURNING itself; a pair enqueued by a concurrent transaction after
     // the statement started is simply not part of it and waits for a later batch. (The previous TRUNCATE dropped such
     // rows unprocessed.) SKIP LOCKED keeps two drains from waiting on each other.
-    // - One probe per date: the last standing row, read off the (savings_account_id, transaction_date, id) index.
+    // - One probe per date: the last standing row in the order SavingsAccountTransactionComparator gives the ledger
+    // (transaction date, created_on_utc, id). Only that row's running balance is the end-of-day balance.
+    // - "Standing" is what SavingsAccount counts: not reversed and not a reversal mirror. original_transaction_id is
+    // not a marker: Java never reads it for balances, and legacy rows carrying it with is_reversal = false are counted.
     // - A date with no standing transaction left loses its snapshot row.
     // - Any other date takes the running balance of that last standing row.
     private static final String DRAIN_SQL = """
@@ -122,9 +137,8 @@ public class JdbcSavingsDailyBalanceSyncRepository implements SavingsDailyBalanc
                       AND transaction_date   = d.balance_date
                       AND is_reversed = false
                       AND is_reversal = false
-                      AND original_transaction_id IS NULL
                       AND running_balance_derived IS NOT NULL
-                    ORDER BY id DESC
+                    ORDER BY created_on_utc DESC NULLS FIRST, id DESC
                     LIMIT 1
                 ) t ON TRUE
             ),
@@ -185,6 +199,12 @@ public class JdbcSavingsDailyBalanceSyncRepository implements SavingsDailyBalanc
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("accountId", savingsAccountId).addValue("balanceDate",
                 java.sql.Date.valueOf(balanceDate));
         jdbcTemplate.update(ENQUEUE_DIRTY_SQL, params);
+    }
+
+    @Override
+    public void enqueueDirtyFrom(final Long savingsAccountId, final LocalDate fromDate) {
+        jdbcTemplate.update(ENQUEUE_DIRTY_FROM_SQL,
+                new MapSqlParameterSource().addValue("accountId", savingsAccountId).addValue("fromDate", java.sql.Date.valueOf(fromDate)));
     }
 
     @Override

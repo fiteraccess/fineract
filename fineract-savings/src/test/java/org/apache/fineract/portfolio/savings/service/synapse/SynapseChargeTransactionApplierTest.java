@@ -148,6 +148,8 @@ class SynapseChargeTransactionApplierTest {
         }
     }
 
+    private static final LocalDate OPENING_DATE = LocalDate.of(2026, 1, 1);
+
     private static SavingsAccount buildAccount(Long id, BigDecimal balance) throws Exception {
         MonetaryCurrency ngn = new MonetaryCurrency("NGN", 2, null);
 
@@ -169,6 +171,9 @@ class SynapseChargeTransactionApplierTest {
         setField(SavingsAccount.class, account, "client", client);
         setField(SavingsAccount.class, account, "summary", summary);
         setField(SavingsAccount.class, account, "charges", new HashSet<SavingsAccountCharge>());
+        // The ledger behind the summary balance: replays stamp running balances from the transactions, not the summary.
+        account.addTransaction(SavingsAccountTransaction.deposit(account, office, null, OPENING_DATE,
+                org.apache.fineract.organisation.monetary.domain.Money.of(ngn, balance), null));
 
         return account;
     }

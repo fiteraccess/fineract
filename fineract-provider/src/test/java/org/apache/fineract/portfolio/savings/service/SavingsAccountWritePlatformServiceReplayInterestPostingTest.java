@@ -45,6 +45,7 @@ import org.apache.fineract.portfolio.savings.domain.SavingsAccountAssembler;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountRepositoryWrapper;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransaction;
 import org.apache.fineract.portfolio.savings.domain.SavingsAccountTransactionRepository;
+import org.apache.fineract.portfolio.savings.domain.SavingsDailyBalanceSyncRepository;
 import org.apache.fineract.portfolio.savings.domain.SavingsProduct;
 import org.apache.fineract.portfolio.savings.service.synapse.SynapseInterestTransactionApplier;
 import org.apache.fineract.portfolio.savings.service.synapse.SynapseInterestTransactionApplier.ReplayResult;
@@ -64,6 +65,7 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
     private SavingsAccountRepositoryWrapper accountRepo;
     private JournalEntryWritePlatformService journalService;
     private ConfigurationDomainService configurationDomainService;
+    private SavingsDailyBalanceSyncRepository dailyBalanceSyncRepository;
 
     @SuppressWarnings("unchecked")
     @BeforeEach
@@ -75,6 +77,7 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
         accountRepo = mock(SavingsAccountRepositoryWrapper.class);
         journalService = mock(JournalEntryWritePlatformService.class);
         configurationDomainService = mock(ConfigurationDomainService.class);
+        dailyBalanceSyncRepository = mock(SavingsDailyBalanceSyncRepository.class);
 
         service = createServiceWithReflection();
     }
@@ -86,6 +89,7 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
         SavingsAccount account = buildAccount(savingsId);
         SavingsAccountTransaction tx = mock(SavingsAccountTransaction.class);
         when(tx.getId()).thenReturn(99L);
+        when(tx.getTransactionDate()).thenReturn(LocalDate.of(2026, 3, 20));
 
         when(replayServiceProvider.getIfAvailable()).thenReturn(replayService);
         when(assembler.assembleFrom(savingsId, false)).thenReturn(account);
@@ -100,6 +104,8 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
 
         assertThat(result.getSavingsId()).isEqualTo(savingsId);
         verify(txRepo).saveAndFlush(tx);
+        // The replay re-stamped every row from its date on: those dates are queued in the same transaction.
+        verify(dailyBalanceSyncRepository).enqueueDirtyFrom(savingsId, LocalDate.of(2026, 3, 20));
         verify(accountRepo).updateSummaryDirectAndDetach(account);
         verify(journalService).createJournalEntriesForSavings(any());
     }
@@ -111,6 +117,7 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
         SavingsAccount account = buildAccount(savingsId);
         SavingsAccountTransaction original = mock(SavingsAccountTransaction.class);
         when(original.getId()).thenReturn(21423L);
+        when(original.getTransactionDate()).thenReturn(LocalDate.of(2026, 9, 30));
         when(replayServiceProvider.getIfAvailable()).thenReturn(replayService);
         when(assembler.assembleFrom(savingsId, false)).thenReturn(account);
         when(replayService.reverse(account, "INTEREST_POSTING", 21423L, null)).thenReturn(new ReplayResult(original, false));
@@ -123,6 +130,8 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
         assertThat(result.getResourceId()).isEqualTo(21423L);
         verify(replayService, never()).replay(any(), any(), any(), any(), any(), any(), anyBoolean());
         verify(txRepo).saveAndFlush(original);
+        // A reversal re-chains every row after the reversed posting, so its date onwards is queued.
+        verify(dailyBalanceSyncRepository).enqueueDirtyFrom(savingsId, LocalDate.of(2026, 9, 30));
         verify(accountRepo).updateSummaryDirectAndDetach(account);
         verify(journalService).createJournalEntriesForSavings(any());
     }
@@ -268,6 +277,8 @@ class SavingsAccountWritePlatformServiceReplayInterestPostingTest {
         setField(SavingsAccountWritePlatformServiceJpaRepositoryImpl.class, svc, "savingAccountRepositoryWrapper", accountRepo);
         setField(SavingsAccountWritePlatformServiceJpaRepositoryImpl.class, svc, "journalEntryWritePlatformService", journalService);
         setField(SavingsAccountWritePlatformServiceJpaRepositoryImpl.class, svc, "configurationDomainService", configurationDomainService);
+        setField(SavingsAccountWritePlatformServiceJpaRepositoryImpl.class, svc, "savingsDailyBalanceSyncRepository",
+                dailyBalanceSyncRepository);
         return svc;
     }
 

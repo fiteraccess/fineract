@@ -98,6 +98,25 @@ class SavingsDailyBalanceSyncServiceTest {
     }
 
     @Test
+    void syncNow_rescansTheOverlapBehindTheWatermarkButOnlyAdvancesIt() {
+        // A writer that flushed before the previous scan and committed after it is only visible now; the scan starts
+        // SCAN_OVERLAP behind the watermark so its pairs are still recorded.
+        OffsetDateTime watermark = OffsetDateTime.now(ZoneOffset.UTC).minusMinutes(10);
+        when(repo.readAndLockWatermark()).thenReturn(watermark);
+        when(repo.syncFromTransactions(any(), any())).thenReturn(0);
+        when(repo.drainDirty(anyInt())).thenReturn(0);
+
+        subject.syncNow();
+
+        ArgumentCaptor<OffsetDateTime> fromCaptor = ArgumentCaptor.forClass(OffsetDateTime.class);
+        verify(repo).syncFromTransactions(fromCaptor.capture(), any());
+        assertThat(fromCaptor.getValue()).isEqualTo(watermark.minus(SavingsDailyBalanceSyncService.SCAN_OVERLAP));
+        ArgumentCaptor<OffsetDateTime> advanceCaptor = ArgumentCaptor.forClass(OffsetDateTime.class);
+        verify(repo).advanceWatermark(advanceCaptor.capture());
+        assertThat(advanceCaptor.getValue()).isAfter(watermark);
+    }
+
+    @Test
     void syncNowLargeGap_iteratesInOneHourWindowsThenTail() {
         // Watermark 3.5h behind → expect 3 full windows + 1 tail = 4 calls.
         OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
@@ -177,16 +196,17 @@ class SavingsDailyBalanceSyncServiceTest {
 
     @Test
     void syncNowExactlyOneHourBoundary_takesOneTailCallNoFullWindows() {
-        // Watermark exactly 1h behind. cursor.plusHours(1).isBefore(upTo) is false (1h ago + 1h = now, but upTo is
-        // now-1s). So no full-window iteration; only the tail call should fire.
-        OffsetDateTime watermark = OffsetDateTime.now(ZoneOffset.UTC).minusHours(1);
+        // The scan starts SCAN_OVERLAP behind the watermark, so a watermark that close to an hour behind puts the scan
+        // start exactly 1h back. cursor.plusHours(1).isBefore(upTo) is false (1h ago + 1h = now, but upTo is now minus
+        // the pullback). So no full-window iteration; only the tail call should fire.
+        OffsetDateTime watermark = OffsetDateTime.now(ZoneOffset.UTC).minusHours(1).plus(SavingsDailyBalanceSyncService.SCAN_OVERLAP);
         when(repo.readAndLockWatermark()).thenReturn(watermark);
         when(repo.syncFromTransactions(any(), any())).thenReturn(5);
         when(repo.drainDirty(anyInt())).thenReturn(0);
 
         SyncResult result = subject.syncNow();
 
-        verify(repo, times(1)).syncFromTransactions(eq(watermark), any());
+        verify(repo, times(1)).syncFromTransactions(eq(watermark.minus(SavingsDailyBalanceSyncService.SCAN_OVERLAP)), any());
         assertThat(result.upserted()).isEqualTo(5);
     }
 

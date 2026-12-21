@@ -84,6 +84,37 @@ class GoalSavingsAccrualTest {
     }
 
     @Test
+    void stampsTheLedgerRunningBalanceWhileAccruingOnPrincipalOnly() {
+        // Posted interest and an active hold are part of the running balance (what the daily balance snapshot copies)
+        // but not of the goal interest base.
+        try (var money = mockStatic(MoneyHelper.class)) {
+            money.when(MoneyHelper::getMathContext).thenReturn(new MathContext(15, RoundingMode.HALF_UP));
+            money.when(MoneyHelper::getRoundingMode).thenReturn(RoundingMode.HALF_UP);
+            var account = mock(SavingsAccount.class);
+            var currency = new MonetaryCurrency("NGN", 2, null);
+            var office = mock(Office.class);
+            var day = LocalDate.of(2026, 1, 1);
+            var txs = new ArrayList<SavingsAccountTransaction>();
+            txs.add(SavingsAccountTransaction.deposit(account, office, null, day, Money.of(currency, new BigDecimal("200000")), null));
+            txs.add(SavingsAccountTransaction.interestPosting(account, office, day, Money.of(currency, new BigDecimal("500")), false));
+            txs.add(SavingsAccountTransaction.holdAmount(account, office, null, day, Money.of(currency, new BigDecimal("1000")), false));
+            when(account.getTransactions()).thenReturn(txs);
+            when(account.getCurrency()).thenReturn(currency);
+            when(account.office()).thenReturn(office);
+            when(account.getActivationDate()).thenReturn(day);
+            when(account.getNominalAnnualInterestRate()).thenReturn(new BigDecimal("10"));
+            var captured = org.mockito.ArgumentCaptor.forClass(SavingsAccountTransaction.class);
+
+            GoalSavingsAccrual.accrue(account, day.plusDays(1));
+
+            verify(account, org.mockito.Mockito.atLeastOnce()).addTransaction(captured.capture());
+            var accrual = captured.getAllValues().get(0);
+            assertThat(accrual.getAmount()).isEqualByComparingTo("54.79");
+            assertThat(accrual.getRunningBalance()).isEqualByComparingTo("199500");
+        }
+    }
+
+    @Test
     void jobCannotAccrueAnIncompleteBusinessDayOrFutureDays() {
         try (var money = mockStatic(MoneyHelper.class)) {
             money.when(MoneyHelper::getMathContext).thenReturn(new MathContext(15, RoundingMode.HALF_UP));

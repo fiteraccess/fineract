@@ -201,8 +201,27 @@ class SynapseDormancyStateApplierTest {
     class ApplyEscheat {
 
         @Test
+        void escheat_stampsTheRunningBalanceNetOfActiveHolds() throws Exception {
+            // ESCHEAT does not move the running balance, and an active hold still counts against it, whatever the
+            // summary's account balance (which ignores holds) says.
+            SavingsAccount account = buildEscheatableAccount(11L);
+            openingDeposit(account);
+            account.addTransaction(SavingsAccountTransaction.holdAmount(account, account.office(), null, EFFECTIVE_DATE.minusDays(10),
+                    org.apache.fineract.organisation.monetary.domain.Money.of(account.getCurrency(), new BigDecimal("200.00")), false));
+            when(transactionRepository.findByRefNo("trace-escheat-hold")).thenReturn(Collections.emptyList());
+            when(appUserRepository.fetchSystemUser()).thenReturn(mock(AppUser.class));
+            stubTxnSaveAssignsId(1000L);
+
+            ApplyResult result = applier.apply(account, "trace-escheat-hold", SavingsAccountSubStatusEnum.ESCHEAT, EFFECTIVE_DATE,
+                    ESCHEAT_AMOUNT, ACCOUNT_CURRENCY, null);
+
+            assertThat(result.escheatTransaction().getRunningBalance()).isEqualByComparingTo("1300.00");
+        }
+
+        @Test
         void escheat_buildsTransactionFromCallbackPayload() throws Exception {
             SavingsAccount account = buildEscheatableAccount(10L);
+            SavingsAccountTransaction opening = openingDeposit(account);
             AppUser systemUser = mock(AppUser.class);
             when(transactionRepository.findByRefNo("trace-escheat-1")).thenReturn(Collections.emptyList());
             when(appUserRepository.fetchSystemUser()).thenReturn(systemUser);
@@ -223,7 +242,7 @@ class SynapseDormancyStateApplierTest {
             assertThat(account.getSubStatus()).isEqualTo(SavingsAccountSubStatusEnum.ESCHEAT.getValue());
             assertThat(account.getClosedOnDate()).isEqualTo(EFFECTIVE_DATE);
             assertThat(account.getClosedBy()).isSameAs(systemUser);
-            assertThat(account.getTransactions()).containsExactly(result.escheatTransaction());
+            assertThat(account.getTransactions()).containsExactly(opening, result.escheatTransaction());
             assertThat(account.getSummary().getAccountBalance()).isEqualByComparingTo(ESCHEAT_AMOUNT);
             assertThat(result.escheatTransaction().getRunningBalance()).isEqualByComparingTo(ESCHEAT_AMOUNT);
 
@@ -568,6 +587,14 @@ class SynapseDormancyStateApplierTest {
 
             verifyNoInteractions(journalEntryWritePlatformService, transactionRepository, appUserRepository);
         }
+    }
+
+    /** The ledger behind the summary balance: the escheat row's running balance is stamped from the transactions. */
+    private static SavingsAccountTransaction openingDeposit(SavingsAccount account) {
+        SavingsAccountTransaction deposit = SavingsAccountTransaction.deposit(account, account.office(), null, EFFECTIVE_DATE.minusDays(30),
+                org.apache.fineract.organisation.monetary.domain.Money.of(account.getCurrency(), ESCHEAT_AMOUNT), null);
+        account.addTransaction(deposit);
+        return deposit;
     }
 
     private SavingsAccount buildAccount(Long id, BigDecimal balance, Integer subStatus) throws Exception {

@@ -68,6 +68,9 @@ public final class GoalSavingsAccrual {
         }
         // Live accrual rows, not accruedTillDate, record what was booked: a late backdated change heals on the next
         // run.
+        // Accrual rows add nothing to the running balance, so the end-of-day balances taken before the loop hold for
+        // every row it books. `principal` is the interest base only: it leaves out posted interest, tax and holds.
+        var endOfDayBalances = SavingsAccount.endOfDayRunningBalances(account.getTransactions(), account.getCurrency());
         var start = account.getActivationDate();
         var principal = changes.headMap(start, false).values().stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         var scale = account.getCurrency().getDigitsAfterDecimal();
@@ -78,7 +81,8 @@ public final class GoalSavingsAccrual {
                 if (amount.signum() > 0) {
                     var money = Money.of(account.getCurrency(), amount);
                     var tx = SavingsAccountTransaction.accrual(account, account.office(), day, money, false, null);
-                    tx.setRunningBalance(Money.of(account.getCurrency(), principal));
+                    var endOfDay = endOfDayBalances.floorEntry(day);
+                    tx.setRunningBalance(endOfDay == null ? Money.zero(account.getCurrency()) : endOfDay.getValue());
                     tx.setOverdraftAmount(money);
                     account.addTransaction(tx);
                 }

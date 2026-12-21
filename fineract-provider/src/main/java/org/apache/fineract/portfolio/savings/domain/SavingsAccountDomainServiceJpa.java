@@ -159,7 +159,6 @@ public class SavingsAccountDomainServiceJpa implements SavingsAccountDomainServi
         this.balanceValidationService.validateBalance(account, referenceDebit, transactionBooleanValues.isExceptionForBalanceCheck());
         final List<SavingsAccountTransaction> createdReferences = applyReferenceTransactions(account, withdrawal, references,
                 transactionBooleanValues.isAccountTransfer(), backdatedTxnsAllowedTill, switchId, null);
-        rechainRunningBalancesIfBackdated(account, transactionDate, backdatedTxnsAllowedTill);
         saveNipWithdrawalReferenceNotes(account, references, createdReferences);
         this.businessEventNotifierService.notifyPostBusinessEvent(new SavingsWithdrawalBusinessEvent(withdrawal));
         return withdrawal;
@@ -174,17 +173,23 @@ public class SavingsAccountDomainServiceJpa implements SavingsAccountDomainServi
      * {@code applyReferenceTransactions} stamps are already final. A backdated parent is the broken case — its
      * recalculation ran inside {@code handleWithdrawal}, before the legs existed, leaving every later row high by the
      * batch's fee total. Note this is deliberately not {@code calculateInterestUsing}: only the derived balances need
-     * rebuilding, and re-running interest here would be both wasteful and a second set of side effects.
+     * rebuilding, and re-running interest here would be both wasteful and a second set of side effects. Nor is it a
+     * full balance recalculation, which could re-book an already-journalled later row (see
+     * {@link SavingsAccount#recalculateRunningBalancesAfterReferenceLegs}).
+     *
+     * <p>
+     * The re-chained dates are queued for the daily balance sync in this transaction, so they are re-derived even if
+     * the transaction commits after the sync has scanned past its audit timestamps.
      */
     private void rechainRunningBalancesIfBackdated(final SavingsAccount account, final LocalDate transactionDate,
             final boolean backdatedTxnsAllowedTill) {
         if (!DateUtils.isBefore(transactionDate, DateUtils.getBusinessLocalDate())) {
             return;
         }
-        final boolean postReversals = this.configurationDomainService.isReversalTransactionAllowed();
-        account.recalculateRunningBalancesAfterReferenceLegs(DateUtils.getBusinessLocalDate(), backdatedTxnsAllowedTill, postReversals);
+        account.recalculateRunningBalancesAfterReferenceLegs(transactionDate, DateUtils.getBusinessLocalDate(), backdatedTxnsAllowedTill);
         saveUpdatedTransactionsOfSavingsAccount(account.getSavingsAccountTransactionsWithPivotConfig());
         this.savingsAccountRepository.save(account);
+        this.savingsDailyBalanceSyncRepository.enqueueDirtyFrom(account.getId(), transactionDate);
     }
 
     void saveNipWithdrawalReferenceNotes(final SavingsAccount account, final List<ReferenceTransaction> references,
@@ -220,7 +225,6 @@ public class SavingsAccountDomainServiceJpa implements SavingsAccountDomainServi
         this.balanceValidationService.validateBalance(account, referenceDebit, transactionBooleanValues.isExceptionForBalanceCheck());
         applyReferenceTransactions(account, withdrawal, references, transactionBooleanValues.isAccountTransfer(), backdatedTxnsAllowedTill,
                 null, aggregatorCode);
-        rechainRunningBalancesIfBackdated(account, transactionDate, backdatedTxnsAllowedTill);
         this.businessEventNotifierService.notifyPostBusinessEvent(new SavingsWithdrawalBusinessEvent(withdrawal));
         return withdrawal;
     }
@@ -920,6 +924,9 @@ public class SavingsAccountDomainServiceJpa implements SavingsAccountDomainServi
             postJournalEntriesForTransaction(account, referenceTransaction, isAccountTransfer, ref);
             created.add(referenceTransaction);
         }
+        // Every caller that attaches legs needs this, not only NIP withdrawals and bills: a backdated deposit, transfer
+        // or signed-statement fee leaves later rows just as high by the legs' total.
+        rechainRunningBalancesIfBackdated(account, transactionDate, backdatedTxnsAllowedTill);
         return created;
     }
 

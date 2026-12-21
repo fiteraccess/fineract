@@ -2588,6 +2588,9 @@ public class SavingsAccountWritePlatformServiceJpaRepositoryImpl implements Savi
         }
 
         this.savingsAccountTransactionRepository.saveAndFlush(result.transaction());
+        // The replay re-stamped the running balance of every row from its date on (a reversal included): queue those
+        // dates for the daily balance sync inside this transaction.
+        this.savingsDailyBalanceSyncRepository.enqueueDirtyFrom(savingsId, result.transaction().getTransactionDate());
 
         // Use direct JPQL UPDATE instead of saveAndFlush(account) to avoid:
         // 1. O(N) cascade through CascadeType.ALL on the transactions collection
@@ -2627,6 +2630,7 @@ public class SavingsAccountWritePlatformServiceJpaRepositoryImpl implements Savi
         }
 
         this.savingsAccountTransactionRepository.saveAndFlush(result.transaction());
+        this.savingsDailyBalanceSyncRepository.enqueueDirtyFrom(savingsId, result.transaction().getTransactionDate());
         this.savingAccountRepositoryWrapper.updateSummaryDirectAndDetach(account);
         postJournalEntriesForTransaction(account, result.transaction(), false);
 

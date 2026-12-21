@@ -22,6 +22,7 @@ import com.google.gson.Gson;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.specification.ResponseSpecification;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -39,6 +40,7 @@ import org.apache.fineract.integrationtests.common.accounting.FinancialActivityA
 import org.apache.fineract.integrationtests.common.savings.SavingsAccountHelper;
 import org.apache.fineract.integrationtests.common.savings.SavingsProductHelper;
 import org.apache.fineract.integrationtests.savings.base.BaseSavingsIntegrationTest;
+import org.apache.fineract.integrationtests.support.SavingsLedgerAssertions;
 import org.apache.fineract.integrationtests.support.TenantJdbcSupport;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -121,6 +123,28 @@ class NipInboundDepositIntegrationTest extends BaseSavingsIntegrationTest {
                         journalPosting("CREDIT", savingsAccounting.savingsControl(), "100.00"));
                 assertJournalEntries(levy, journalPosting("DEBIT", savingsAccounting.savingsControl(), "5.00"),
                         journalPosting("CREDIT", emtLiability, "5.00"));
+            });
+        }
+
+        @Test
+        void backdatedDepositWithAnEmtLevyReChainsEveryLaterRunningBalance() {
+            // The deposit path attached its legs after its own recalculation and never re-chained: every later row
+            // stayed high by the levy.
+            final LocalDate today = Utils.getLocalDateOfTenant();
+            final String date = dateTimeFormatter.format(today);
+            final String openingDate = dateTimeFormatter.format(today.minusDays(2));
+            final String backdate = dateTimeFormatter.format(today.minusDays(1));
+            runAt(date, () -> {
+                final SwitchAccounting switchAccounting = configureInboundOnly(uniqueSwitchId());
+                configureEmtLevyMapping();
+                final Long savingsId = createActiveCashBasedSavingsAccount(openingDate, createSavingsAccounting(), null);
+                deposit(savingsId, openingDate, "1000.00", null, List.of());
+                deposit(savingsId, date, "50.00", null, List.of());
+
+                deposit(savingsId, backdate, "100.00", switchAccounting.switchId(), List.of(emtLevy("5.00")));
+
+                SavingsLedgerAssertions.assertRunningBalancesMatchLedger(tenantJdbc(), savingsId);
+                assertThat(accountBalance(savingsId)).isEqualByComparingTo("1145");
             });
         }
 
