@@ -69,6 +69,18 @@ public interface SavingsDailyBalanceSyncRepository {
     void enqueueDirty(Long savingsAccountId, LocalDate balanceDate);
 
     /**
+     * Enqueue {@code fromDate} and every later date with a standing transaction on the account: the dates whose
+     * end-of-day balance a back-dated posting, reversal or re-chain from {@code fromDate} changes. Call it inside the
+     * writer's transaction. {@code fromDate} itself is always queued, so a date the change emptied loses its row.
+     *
+     * <p>
+     * A pair that is already queued is updated, not skipped, so the writer holds its lock until it commits and a drain
+     * running meanwhile ({@code FOR UPDATE SKIP LOCKED}) leaves it alone instead of re-deriving it from rows the writer
+     * has not committed yet.
+     */
+    void enqueueDirtyFrom(Long savingsAccountId, LocalDate fromDate);
+
+    /**
      * Pass 2b: drain one batch of the dirty set. For each recorded {@code (account, date)}: DELETE the snapshot row if
      * no standing transaction remains on that date; otherwise UPSERT it from the last standing transaction's
      * {@code running_balance_derived}. One statement, which consumes exactly the rows it processes, so a pair enqueued

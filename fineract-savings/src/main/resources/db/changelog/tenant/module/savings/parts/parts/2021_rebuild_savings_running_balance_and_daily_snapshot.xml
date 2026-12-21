@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+
+    Licensed to the Apache Software Foundation (ASF) under one
+    or more contributor license agreements. See the NOTICE file
+    distributed with this work for additional information
+    regarding copyright ownership. The ASF licenses this file
+    to you under the Apache License, Version 2.0 (the
+    "License"); you may not use this file except in compliance
+    with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing,
+    software distributed under the License is distributed on an
+    "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+    KIND, either express or implied. See the License for the
+    specific language governing permissions and limitations
+    under the License.
+
+-->
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+    <!--
+        One-off correction: running_balance_derived on standing savings transactions is re-derived from the ledger, and
+        m_savings_account_daily_balance is rebuilt from it. Rows written by bugs since fixed (accrual stamping, fee legs,
+        Synapse replays stamping the headline balance) disagreed with the ledger, and the hourly sync copies that column.
+        Data only, no DDL. The SQL is shared with the hand-run reconciliation, see the file's header. It must run with
+        every savings writer and daily balance sync worker stopped, on every application version: deploy with the old
+        instances scaled to zero before the new version migrates, and the same when running the file again by hand.
+        It takes a NOWAIT table lock, so an open writer makes the migration fail instead of racing it.
+    -->
+    <changeSet author="fiteraccess" id="rebuild-savings-running-balance-and-daily-snapshot" context="postgresql">
+        <sqlFile path="2021_rebuild_savings_running_balance_and_daily_snapshot.sql" relativeToChangelogFile="true"
+                 splitStatements="true" stripComments="true" encoding="UTF-8"/>
+    </changeSet>
+</databaseChangeLog>

@@ -137,7 +137,9 @@ public class SynapseDormancyStateApplier {
             escheatTransaction = transactionRepository.saveAndFlush(escheatTransaction);
             account.addTransaction(escheatTransaction);
             account.getSummary().updateSummaryWithTransaction(account.getCurrency(), summaryWrapper, escheatTransaction);
-            escheatTransaction.setRunningBalance(Money.of(account.getCurrency(), account.getSummary().getAccountBalance()));
+            // ESCHEAT does not move the running balance, and active holds still count against it: stamp it by the
+            // ledger rule, not with the summary's account balance (which ignores holds).
+            account.restampRunningBalancesFrom(effectiveDate);
         }
 
         savingsAccountRepositoryWrapper.saveAndFlush(account);

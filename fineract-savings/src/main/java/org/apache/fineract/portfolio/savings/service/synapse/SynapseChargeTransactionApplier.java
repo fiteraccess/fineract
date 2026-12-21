@@ -71,8 +71,9 @@ public class SynapseChargeTransactionApplier {
         account.addTransaction(transaction);
         account.getSummary().updateSummaryWithTransaction(account.getCurrency(), summaryWrapper, transaction);
 
-        // 5. Set running balance
-        transaction.setRunningBalance(Money.of(account.getCurrency(), account.getSummary().getAccountBalance()));
+        // 5. Stamp the running balance where the row sits in the ledger and re-chain later rows (not the summary's
+        // account balance, which ignores holds and is today's figure).
+        account.restampRunningBalancesFrom(transactionDate);
 
         return new ReplayResult(transaction, false);
     }

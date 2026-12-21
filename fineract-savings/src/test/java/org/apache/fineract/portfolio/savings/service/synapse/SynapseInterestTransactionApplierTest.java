@@ -36,6 +36,7 @@ import org.apache.fineract.infrastructure.core.exception.GeneralPlatformDomainRu
 import org.apache.fineract.infrastructure.core.exception.PlatformApiDataValidationException;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
+import org.apache.fineract.organisation.monetary.domain.Money;
 import org.apache.fineract.organisation.monetary.domain.MoneyHelper;
 import org.apache.fineract.organisation.office.domain.Office;
 import org.apache.fineract.portfolio.client.domain.Client;
@@ -200,6 +201,54 @@ class SynapseInterestTransactionApplierTest {
     }
 
     @Test
+    void backdatedReplay_stampsItsLedgerPosition_andReChainsLaterRows() throws Exception {
+        // Interest for a closed period is replayed after a later withdrawal was already booked.
+        SavingsAccount account = buildAccount(21L, new BigDecimal("1000.00"));
+        SavingsAccountTransaction laterWithdrawal = SavingsAccountTransaction.withdrawal(account, account.office(), null,
+                LocalDate.of(2026, 3, 15), Money.of(account.getCurrency(), new BigDecimal("300.00")), null);
+        laterWithdrawal.setRunningBalance(Money.of(account.getCurrency(), new BigDecimal("700.00")));
+        account.addTransaction(laterWithdrawal);
+        when(transactionRepository.findByRefNo("trace-backdated")).thenReturn(Collections.emptyList());
+
+        ReplayResult result = new SynapseInterestTransactionApplier(transactionRepository, summaryWrapper).replay(account,
+                "INTEREST_POSTING", new BigDecimal("50.00"), LocalDate.of(2026, 3, 10), null, "trace-backdated");
+
+        assertThat(result.transaction().getRunningBalance()).isEqualByComparingTo("1050.00");
+        assertThat(laterWithdrawal.getRunningBalance()).isEqualByComparingTo("750.00");
+    }
+
+    @Test
+    void replay_countsActiveHoldsInTheRunningBalance() throws Exception {
+        // The summary's account balance ignores holds; the running balance (and the daily snapshot copied from it)
+        // does not.
+        SavingsAccount account = buildAccount(22L, new BigDecimal("1000.00"));
+        account.addTransaction(SavingsAccountTransaction.holdAmount(account, account.office(), null, LocalDate.of(2026, 3, 5),
+                Money.of(account.getCurrency(), new BigDecimal("100.00")), false));
+        when(transactionRepository.findByRefNo("trace-hold")).thenReturn(Collections.emptyList());
+
+        ReplayResult result = new SynapseInterestTransactionApplier(transactionRepository, summaryWrapper).replay(account,
+                "INTEREST_POSTING", new BigDecimal("50.00"), LocalDate.of(2026, 3, 20), null, "trace-hold");
+
+        assertThat(account.getSummary().getAccountBalance()).isEqualByComparingTo("1050.00");
+        assertThat(result.transaction().getRunningBalance()).isEqualByComparingTo("950.00");
+    }
+
+    @Test
+    void reverse_reChainsTheRowsAfterTheReversedPosting() throws Exception {
+        SavingsAccount account = buildAccount(23L, new BigDecimal("1000.00"));
+        SynapseInterestTransactionApplier service = new SynapseInterestTransactionApplier(transactionRepository, summaryWrapper);
+        postedInterest(service, account, 80L);
+        SavingsAccountTransaction laterWithdrawal = SavingsAccountTransaction.withdrawal(account, account.office(), null,
+                LocalDate.of(2026, 3, 15), Money.of(account.getCurrency(), new BigDecimal("300.00")), null);
+        laterWithdrawal.setRunningBalance(Money.of(account.getCurrency(), new BigDecimal("950.00")));
+        account.addTransaction(laterWithdrawal);
+
+        service.reverse(account, "INTEREST_POSTING", 80L);
+
+        assertThat(laterWithdrawal.getRunningBalance()).isEqualByComparingTo("700.00");
+    }
+
+    @Test
     void reverse_marksThePostingReversed_andTakesItBackOutOfTheBalances() throws Exception {
         SavingsAccount account = buildAccount(6L, new BigDecimal("1000.00"));
         SynapseInterestTransactionApplier service = new SynapseInterestTransactionApplier(transactionRepository, summaryWrapper);
@@ -258,6 +307,8 @@ class SynapseInterestTransactionApplierTest {
         assertThatThrownBy(() -> service.reverse(account, "INTEREST_POSTING", null)).isInstanceOf(PlatformApiDataValidationException.class);
     }
 
+    private static final LocalDate OPENING_DATE = LocalDate.of(2026, 1, 1);
+
     private static SavingsAccount buildAccount(Long id, BigDecimal balance) throws Exception {
         MonetaryCurrency ngn = new MonetaryCurrency("NGN", 2, null);
 
@@ -278,6 +329,9 @@ class SynapseInterestTransactionApplierTest {
         setField(SavingsAccount.class, account, "currency", ngn);
         setField(SavingsAccount.class, account, "client", client);
         setField(SavingsAccount.class, account, "summary", summary);
+        // The ledger behind the summary balance: replays stamp running balances from the transactions, not the summary.
+        account.addTransaction(SavingsAccountTransaction.deposit(account, office, null, OPENING_DATE,
+                org.apache.fineract.organisation.monetary.domain.Money.of(ngn, balance), null));
 
         return account;
     }

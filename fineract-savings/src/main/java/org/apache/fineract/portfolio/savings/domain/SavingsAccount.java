@@ -1139,12 +1139,21 @@ public class SavingsAccount extends AbstractAuditableWithUTCDateTimeCustom<Long>
      * <p>
      * Only the derived per-transaction balances are rebuilt here; the summary is maintained incrementally by
      * {@code applyReferenceTransactionDelta} and must not be recomputed from this path.
+     *
+     * <p>
+     * Balances only, never a full {@link #recalculateDailyBalances}: the parent and its legs have been journalled by
+     * now, and a second full pass can change a later row's overdraft portion and reverse-and-rebook that row with no
+     * journal entries and no transfer-reference update. Later rows' overdraft portions are therefore not reallocated
+     * here.
      */
-    public void recalculateRunningBalancesAfterReferenceLegs(final LocalDate upToDate, final boolean backdatedTxnsAllowedTill,
-            final boolean postReversals) {
+    public void recalculateRunningBalancesAfterReferenceLegs(final LocalDate fromDate, final LocalDate upToDate,
+            final boolean backdatedTxnsAllowedTill) {
         final Money openingAccountBalance = backdatedTxnsAllowedTill ? Money.of(this.currency, this.summary.getRunningBalanceOnPivotDate())
                 : Money.zero(this.currency);
-        recalculateDailyBalances(openingAccountBalance, upToDate, backdatedTxnsAllowedTill, postReversals);
+        final List<SavingsAccountTransaction> sorted = backdatedTxnsAllowedTill ? retrieveSortedTransactions()
+                : retrieveListOfTransactions();
+        restampRunningBalancesFrom(fromDate, openingAccountBalance, sorted);
+        resetAccountTransactionsEndOfDayBalances(sorted, upToDate);
     }
 
     /**
@@ -1154,24 +1163,68 @@ public class SavingsAccount extends AbstractAuditableWithUTCDateTimeCustom<Long>
      * stamping rows that are booked outside a full recalculation.
      */
     public NavigableMap<LocalDate, Money> endOfDayRunningBalances() {
+        return endOfDayRunningBalances(this.transactions, this.currency);
+    }
+
+    /** As {@link #endOfDayRunningBalances()}, over the given transactions (all of the account's, in any order). */
+    public static NavigableMap<LocalDate, Money> endOfDayRunningBalances(final Collection<SavingsAccountTransaction> transactions,
+            final MonetaryCurrency currency) {
         final NavigableMap<LocalDate, Money> balances = new TreeMap<>();
-        for (final SavingsAccountTransaction transaction : this.transactions) {
+        for (final SavingsAccountTransaction transaction : transactions) {
             if (transaction.isReversed() || transaction.isReversalTransaction()) {
                 continue;
             }
-            final Money amount = transaction.getAmount(this.currency);
+            final Money amount = transaction.getAmount(currency);
             if (transaction.isCredit() || transaction.isAmountRelease()) {
                 balances.merge(transaction.getTransactionDate(), amount, Money::plus);
             } else if (transaction.isDebit() || transaction.isAmountOnHold()) {
                 balances.merge(transaction.getTransactionDate(), amount.negated(), Money::plus);
             }
         }
-        Money running = Money.zero(this.currency);
+        Money running = Money.zero(currency);
         for (final Map.Entry<LocalDate, Money> entry : balances.entrySet()) {
             running = running.plus(entry.getValue());
             entry.setValue(running);
         }
         return balances;
+    }
+
+    /**
+     * Re-stamps the running balance of every standing transaction dated on or after {@code fromDate}, by the rule and
+     * in the order {@link #recalculateDailyBalances} uses, and changes nothing else: no overdraft amounts, no
+     * re-booking, no summary. For rows booked outside a full recalculation (Synapse replays, a replayed reversal),
+     * which would otherwise be stamped with the account's current headline balance and leave every later row's chain
+     * stale.
+     *
+     * <p>
+     * The balance is accumulated from zero, so the account must carry its full transaction history (assembled without
+     * the pivot-date cut-off). Only rows whose balance actually changes are touched, so an unchanged row is not
+     * re-written and does not go dirty for the daily balance sync.
+     */
+    public void restampRunningBalancesFrom(final LocalDate fromDate) {
+        restampRunningBalancesFrom(fromDate, Money.zero(this.currency), retrieveListOfTransactions());
+    }
+
+    private void restampRunningBalancesFrom(final LocalDate fromDate, final Money openingBalance,
+            final List<SavingsAccountTransaction> sorted) {
+        Money running = openingBalance;
+        for (final SavingsAccountTransaction transaction : sorted) {
+            if (transaction.isReversed() || transaction.isReversalTransaction()) {
+                continue;
+            }
+            final Money amount = transaction.getAmount(this.currency);
+            if (transaction.isCredit() || transaction.isAmountRelease()) {
+                running = running.plus(amount);
+            } else if (transaction.isDebit() || transaction.isAmountOnHold()) {
+                running = running.minus(amount);
+            }
+            if (!transaction.getTransactionDate().isBefore(fromDate)) {
+                final BigDecimal stamped = transaction.getRunningBalance();
+                if (stamped == null || stamped.compareTo(running.getAmount()) != 0) {
+                    transaction.setRunningBalance(running);
+                }
+            }
+        }
     }
 
     public void recalculateDailyBalances(final Money openingAccountBalance, final LocalDate interestPostingUpToDate,

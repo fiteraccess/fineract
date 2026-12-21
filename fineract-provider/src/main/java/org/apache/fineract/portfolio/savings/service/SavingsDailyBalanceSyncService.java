@@ -18,6 +18,7 @@
  */
 package org.apache.fineract.portfolio.savings.service;
 
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import lombok.extern.slf4j.Slf4j;
@@ -34,22 +35,22 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@link #syncNow()} is the single public entry point. It:
  * <ol>
  * <li>Acquires a {@code FOR UPDATE} lock on the singleton watermark row (serializes concurrent runs),</li>
- * <li>Runs Pass 1 in fixed-size hourly windows up to "now" (bounds WAL bursts on backfill / large gaps),</li>
- * <li>Runs Pass 2 (drain dirty),</li>
- * <li>Advances the watermark and commits.</li>
+ * <li>Runs Pass 1 from {@link #SCAN_OVERLAP} behind the watermark up to "now" minus a short pullback, in fixed-size
+ * hourly windows (bounds WAL bursts on backfill / large gaps), recording the touched {@code (account, date)}
+ * pairs,</li>
+ * <li>Advances the watermark to that upper bound and commits,</li>
+ * <li>Runs Pass 2 (drain the recorded pairs) in bounded batches, each in its own transaction.</li>
  * </ol>
  *
  * <p>
  * Idempotent and safe to invoke from the hourly job, the interest tasklet, and tests.
  *
  * <p>
- * <b>Race note:</b> {@code upTo} is set to {@code now()} with no pullback. This is correct when the only contention is
- * with other batch runs (serialized by the {@code FOR UPDATE} lock). A theoretical race exists where a writer
- * transaction sets {@code last_modified_on_utc < upTo} but commits after our scan — that row would be missed forever.
- * In practice this is rare (Postgres commits in milliseconds) and self-healing for reversals via the dirty
- * side-channel. For non-reversal cascades (backdated deposits/withdrawals that rewrite running_balance_derived on many
- * subsequent transactions), all rewrites land in the same writer transaction; either we see all of them or none, and
- * the next batch run's watermark scan catches the missed ones.
+ * <b>Race note:</b> a writer stamps {@code last_modified_on_utc} at flush and becomes visible at commit, so a scan can
+ * pass a row before it is committed. The scan overlap re-records the last {@link #SCAN_OVERLAP} on every run, which
+ * covers any writer transaction shorter than that. Writers that re-stamp many rows outside a full recalculation
+ * (Synapse replays and their reversals, back-dated reference-leg re-chains) also queue their dates themselves, inside
+ * their own transaction, so they do not depend on the scan at all.
  */
 @Service
 @Slf4j
@@ -92,6 +93,17 @@ public class SavingsDailyBalanceSyncService {
     private static final int UP_TO_PULLBACK_MILLIS = 100;
 
     /**
+     * How far behind the watermark each scan starts. The pullback above only covers commit latency; a writer
+     * transaction that runs longer (a back-dated recalculation persisting many rows, the accrual job) stamps
+     * {@code last_modified_on_utc} at flush and becomes visible at commit, possibly after a scan has advanced the
+     * watermark past those stamps. Re-scanning the last 15 minutes catches any writer shorter than that; recording is
+     * {@code ON CONFLICT DO NOTHING}, so the overlap only re-records pairs. Writers this does not bound (longer
+     * transactions) must queue their dates themselves with {@code enqueueDirty}/{@code enqueueDirtyFrom}, as the
+     * Synapse replays and back-dated reference re-chains do. The watermark itself still only moves forward.
+     */
+    static final Duration SCAN_OVERLAP = Duration.ofMinutes(15);
+
+    /**
      * Records the dates touched since the watermark and advances it, then drains the recorded dates in batches. The
      * recorded dates are durable, so advancing the watermark first is safe: a drain that fails leaves its dates in the
      * dirty table for the next run.
@@ -120,7 +132,7 @@ public class SavingsDailyBalanceSyncService {
         }
 
         int recorded = 0;
-        OffsetDateTime cursor = watermark;
+        OffsetDateTime cursor = watermark.minus(SCAN_OVERLAP);
         while (cursor.plusHours(MAX_WINDOW_HOURS).isBefore(upTo)) {
             OffsetDateTime windowEnd = cursor.plusHours(MAX_WINDOW_HOURS);
             recorded += repo.syncFromTransactions(cursor, windowEnd);

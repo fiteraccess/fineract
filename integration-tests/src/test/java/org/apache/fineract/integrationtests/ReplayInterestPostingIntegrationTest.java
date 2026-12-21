@@ -60,6 +60,8 @@ import org.apache.fineract.integrationtests.common.accounting.AccountHelper;
 import org.apache.fineract.integrationtests.common.accounting.JournalEntryHelper;
 import org.apache.fineract.integrationtests.common.savings.SavingsAccountHelper;
 import org.apache.fineract.integrationtests.common.savings.SavingsProductHelper;
+import org.apache.fineract.integrationtests.support.SavingsLedgerAssertions;
+import org.apache.fineract.integrationtests.support.TenantJdbcSupport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -97,6 +99,47 @@ public class ReplayInterestPostingIntegrationTest {
     public void teardown() {
         globalConfigHelper.updateGlobalConfiguration(GlobalConfigurationConstants.ENABLE_SYNAPSE_INTEREST_POSTING,
                 new PutGlobalConfigurationsRequest().enabled(false));
+    }
+
+    @Nested
+    class RunningBalances {
+
+        /**
+         * Synapse replays interest after later rows exist. The replayed row must carry its own place in the ledger
+         * (holds included, unlike the summary balance), every later row must be re-chained, and the hourly sync must
+         * then leave a snapshot that matches the ledger. Reversing the replay must re-chain them back.
+         */
+        @Test
+        void backdatedReplayAndItsReversalKeepRunningBalancesAndTheDailySnapshotOnTheLedger() {
+            Account[] gl = createCashBasedGlAccounts();
+            Integer savingsId = createActiveSavingsWithDeposit(gl, "1000");
+            SavingsAccountHelper sh = new SavingsAccountHelper(requestSpec, responseSpec);
+            sh.holdAmountInSavingsAccount(savingsId, "100", false, "15 April 2022", CommonConstants.RESPONSE_RESOURCE_ID);
+            sh.withdrawalFromSavingsAccount(savingsId, "300", "20 April 2022", CommonConstants.RESPONSE_RESOURCE_ID);
+            SchedulerJobHelper jobs = new SchedulerJobHelper(requestSpec);
+
+            Integer txnId = replayPostingOn(savingsId, "50.00", "12 April 2022");
+
+            SavingsLedgerAssertions.assertRunningBalancesMatchLedger(TenantJdbcSupport.tenantJdbc(), savingsId);
+            jobs.executeAndAwaitJobByShortName("SA_DSYNC");
+            SavingsLedgerAssertions.assertDailySnapshotMatchesLedger(TenantJdbcSupport.tenantJdbc(), savingsId);
+
+            Map<String, Object> reverse = new HashMap<>();
+            reverse.put("operation", "REVERSE");
+            reverse.put("transactionType", "INTEREST_POSTING");
+            reverse.put("originalTransactionId", txnId);
+            reverse.put("traceId", UUID.randomUUID().toString());
+            reverse.put("locale", CommonConstants.LOCALE);
+            reverse.put("dateFormat", CommonConstants.DATE_FORMAT);
+            sh.replayInterestPosting(savingsId, new com.google.gson.Gson().toJson(reverse));
+            // The ledger check alone would also pass if the reversal silently did nothing.
+            assertTrue(TenantJdbcSupport.tenantJdbc().queryForObject("SELECT is_reversed FROM m_savings_account_transaction WHERE id = ?",
+                    Boolean.class, txnId));
+
+            SavingsLedgerAssertions.assertRunningBalancesMatchLedger(TenantJdbcSupport.tenantJdbc(), savingsId);
+            jobs.executeAndAwaitJobByShortName("SA_DSYNC");
+            SavingsLedgerAssertions.assertDailySnapshotMatchesLedger(TenantJdbcSupport.tenantJdbc(), savingsId);
+        }
     }
 
     @Nested
@@ -454,6 +497,12 @@ public class ReplayInterestPostingIntegrationTest {
             traceId = UUID.randomUUID().toString();
         }
         String json = SavingsAccountHelper.buildReplayInterestPostingJson(amount, DATE, type, traceId, null);
+        return new SavingsAccountHelper(requestSpec, responseSpec).replayInterestPosting(savingsId, json);
+    }
+
+    private Integer replayPostingOn(Integer savingsId, String amount, String date) {
+        String json = SavingsAccountHelper.buildReplayInterestPostingJson(amount, date, "INTEREST_POSTING", UUID.randomUUID().toString(),
+                null);
         return new SavingsAccountHelper(requestSpec, responseSpec).replayInterestPosting(savingsId, json);
     }
 

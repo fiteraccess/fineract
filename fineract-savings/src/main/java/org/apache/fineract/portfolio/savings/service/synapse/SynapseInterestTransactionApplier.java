@@ -134,8 +134,10 @@ public class SynapseInterestTransactionApplier {
         account.addTransaction(transaction);
         account.getSummary().updateSummaryWithTransaction(account.getCurrency(), summaryWrapper, transaction);
 
-        // 6. Set running balance to the new account balance
-        transaction.setRunningBalance(Money.of(account.getCurrency(), account.getSummary().getAccountBalance()));
+        // 6. Stamp the running balance where the row sits in the ledger, and re-chain every later row. The summary's
+        // account balance is not that figure: it ignores holds and is today's balance, while a replay is usually
+        // back-dated behind rows booked since.
+        account.restampRunningBalancesFrom(transactionDate);
 
         return new ReplayResult(transaction, false);
     }
@@ -186,6 +188,8 @@ public class SynapseInterestTransactionApplier {
         }
         account.getSummary().updateSummaryWithReversal(account.getCurrency(), summaryWrapper, original);
         original.reverse();
+        // Every row after the reversed posting still carries it in its running balance.
+        account.restampRunningBalancesFrom(original.getTransactionDate());
         if (type == SavingsAccountTransactionType.GOAL_FORFEITURE) {
             // Accrual stays stopped only while a live forfeiture remains.
             account.setGoalAccrualStopped(account.getTransactions().stream()
